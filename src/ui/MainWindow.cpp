@@ -2,13 +2,16 @@
 #include "RenderWidget.hpp"
 
 #include <QCoreApplication>
-#include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QLabel>
+#include <QLocale>
 #include <QPushButton>
-#include <QSpinBox>
+#include <QSlider>
 #include <QVBoxLayout>
+
+#include <cmath>
 
 MainWindow::MainWindow()
 {
@@ -25,42 +28,47 @@ MainWindow::MainWindow()
     auto *controls = new QVBoxLayout(panel);
     controls->setContentsMargins(0, 0, 0, 0);
 
-    const auto addGroup = [panel, controls](const QString &title) {
+    const auto addGroup = [panel, controls](const QString &title)
+    {
         auto *group = new QGroupBox(title, panel);
         controls->addWidget(group);
         return new QFormLayout(group);
     };
 
-    const auto addNumber = [this](QFormLayout *form, const QString &label,
-                                  double minimum, double maximum, double initial,
-                                  double step) {
-        auto *field = new QDoubleSpinBox;
-        field->setRange(minimum, maximum);
-        field->setSingleStep(step);
-        field->setValue(initial);
-        form->addRow(label, field);
-        // connect(field, &QDoubleSpinBox::valueChanged, this, &MainWindow::exitStub);
-        return field;
+    const auto addSlider = [](QFormLayout *form, const QString &label,
+                              double minimum, double maximum, double initial,
+                              double step, const QString &suffix = QString())
+    {
+        auto *row = new QHBoxLayout;
+        auto *slider = new QSlider(Qt::Horizontal);
+        slider->setAccessibleName(label);
+        slider->setRange(0, std::lround((maximum - minimum) / step));
+        slider->setValue(std::lround((initial - minimum) / step));
+        auto *value = new QLabel;
+        const auto updateValue = [value, minimum, step, suffix](int position)
+        {
+            value->setText(value->locale().toString(minimum + position * step) + suffix);
+        };
+        updateValue(slider->value());
+        connect(slider, &QSlider::valueChanged, value, updateValue);
+        row->addWidget(slider, 1);
+        row->addWidget(value);
+        form->addRow(label, row);
     };
 
     auto *geometry = addGroup(tr("Контейнер"));
-    auto *faces = new QSpinBox;
-    faces->setRange(3, 100);
-    faces->setValue(6);
-    geometry->addRow(tr("Количество граней"), faces);
-    // connect(faces, &QSpinBox::valueChanged, this, &MainWindow::exitStub);
-    addNumber(geometry, tr("Диаметр дна"), 10, 50, 20, 1);
-    addNumber(geometry, tr("Диаметр верха"), 10, 50, 30, 1);
-    addNumber(geometry, tr("Толщина стенок"), 0.5, 10, 1, 0.5);
+    addSlider(geometry, tr("Количество граней"), 3, 100, 6, 1);
+    addSlider(geometry, tr("Диаметр дна"), 10, 50, 20, 1);
+    addSlider(geometry, tr("Диаметр верха"), 10, 50, 30, 1);
+    addSlider(geometry, tr("Толщина стенок"), 0.5, 10, 1, 0.5);
 
     auto *material = addGroup(tr("Поверхность сфер"));
-    addNumber(material, tr("Фоновый коэффициент"), 0, 1, 0.2, 0.05);
-    addNumber(material, tr("Диффузный коэффициент"), 0, 1, 0.7, 0.05);
-    addNumber(material, tr("Бликовый коэффициент"), 0, 1, 0.5, 0.05);
+    addSlider(material, tr("Фоновый коэффициент"), 0, 1, 0.2, 0.05);
+    addSlider(material, tr("Диффузный коэффициент"), 0, 1, 0.7, 0.05);
+    addSlider(material, tr("Бликовый коэффициент"), 0, 1, 0.5, 0.05);
 
     auto *lighting = addGroup(tr("Направленный свет"));
-    auto *angle = addNumber(lighting, tr("Угол"), 0, 360, 45, 1);
-    angle->setSuffix(QStringLiteral("°"));
+    addSlider(lighting, tr("Угол"), 0, 360, 45, 1, QStringLiteral("°"));
 
     auto *start = new QPushButton(tr("Запустить"), panel);
     controls->addWidget(start);
