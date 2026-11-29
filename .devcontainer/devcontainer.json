@@ -6,7 +6,8 @@
             "settings": {},
             "extensions": [
                 "mathematic.vscode-pdf",
-                "James-Yu.latex-workshop"
+                "James-Yu.latex-workshop",
+                "ms-vscode.cmake-tools"
             ]
         }
     },
