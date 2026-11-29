@@ -118,5 +118,6 @@
         "%DOC%.tex"
       ]
     }
-  ]
+],
+"cmake.buildDirectory": "${workspaceFolder}/src/build"
 }
