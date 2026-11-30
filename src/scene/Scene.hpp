@@ -1,0 +1,47 @@
+#pragma once
+
+#include "IObstacle.hpp"
+
+#include <memory>
+#include <vector>
+
+struct Material
+{
+    Vec3 albedo{1, 1, 1};
+    double ambient = 0.2;
+    double diffuse = 0.7;
+    double specular = 0.35;
+    double shininess = 48;
+    bool glass = false;
+    double refractiveIndex = 1.5;
+    Vec3 absorption{};
+};
+
+struct SceneObject
+{
+    std::unique_ptr<const IObstacle> geometry;
+    Material material;
+};
+
+struct Camera
+{
+    Vec3 position;
+    Vec3 target;
+    Vec3 up{0, 1, 0};
+    double verticalFovDegrees = 40;
+};
+
+struct DirectionalLight
+{
+    Vec3 toLight;
+    Vec3 intensity;
+};
+
+struct Scene
+{
+    Camera camera;
+    DirectionalLight light;
+    std::vector<SceneObject> objects;
+};
+
+Scene makeDemoScene();
