@@ -1,13 +1,23 @@
 #include "RenderWidget.hpp"
 
-#include <QColor>
+#include "renderer/SoftwareRenderer.hpp"
+#include "scene/Scene.hpp"
+
 #include <QPainter>
 
+namespace
+{
+constexpr int frameWidth = 1280;
+constexpr int frameHeight = 960;
+}
+
 RenderWidget::RenderWidget(QWidget *parent)
-    : QWidget(parent), frame_(640, 480, QImage::Format_RGBA8888)
+    : QWidget(parent),
+      pixels_(SoftwareRenderer{}.render(makeDemoScene(), frameWidth, frameHeight)),
+      frame_(reinterpret_cast<const uchar *>(pixels_.data()), frameWidth, frameHeight,
+             frameWidth * sizeof(std::uint32_t), QImage::Format_RGBA8888)
 {
     setFixedSize(frame_.size());
-    frame_.fill(QColor(128, 128, 128));
 }
 
 void RenderWidget::paintEvent(QPaintEvent *)

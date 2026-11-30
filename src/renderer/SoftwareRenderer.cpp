@@ -1,0 +1,156 @@
+#include "SoftwareRenderer.hpp"
+#include "scene/Scene.hpp"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cmath>
+#include <numbers>
+
+namespace
+{
+    constexpr int maxGlassBounces = 6;
+
+    struct SurfaceHit
+    {
+        Intersection intersection;
+        const Material *material = nullptr;
+    };
+
+    struct Medium
+    {
+        const Material &material;
+        const Medium *outside;
+    };
+
+    SurfaceHit nearestSurface(const Scene &scene, Vec3 origin, Vec3 direction)
+    {
+        SurfaceHit nearest;
+        for (const auto &object : scene.objects)
+        {
+            const auto hit = object.geometry->nearest_intersection(origin, direction);
+            if (hit.distance < nearest.intersection.distance)
+                nearest = {hit, &object.material};
+        }
+        return nearest;
+    }
+
+    Vec3 sky(Vec3 direction)
+    {
+        const double blend = std::clamp(0.5 + 0.5 * direction.y, 0.0, 1.0);
+        return Vec3{0.40, 0.42, 0.46} * (1 - blend) + Vec3{0.65, 0.93, 1.35} * blend;
+        // return Vec3{};
+    }
+
+    double mediumIndex(const Medium *medium)
+    {
+        return medium ? medium->material.refractiveIndex : 1.0;
+    }
+
+    Vec3 attenuation(Vec3 absorption, double distance)
+    {
+        return {std::exp(-absorption.x * distance),
+                std::exp(-absorption.y * distance),
+                std::exp(-absorption.z * distance)};
+    }
+
+    Vec3 trace(const Scene &scene, Vec3 toLight, Vec3 origin, Vec3 direction,
+               const Medium *medium, int bounces)
+    {
+        const auto [hit, material] = nearestSurface(scene, origin, direction);
+        if (!material)
+            return sky(direction);
+
+        const bool entering = direction.dot(hit.normal) < 0;
+        const Vec3 normal = entering ? hit.normal : -hit.normal;
+        const Vec3 point = origin + direction * hit.distance;
+        const Vec3 above = point + normal * rayEpsilon;
+        const double nDotL = normal.dot(toLight);
+
+        Vec3 radiance{};
+        if (!material->glass)
+            radiance = scene.light.intensity * material->albedo * material->ambient;
+
+        if (nDotL > 0 && !nearestSurface(scene, above, toLight).material)
+        {
+            const Vec3 halfVector = (toLight - direction).normalized();
+            const double highlight = std::pow(std::clamp(normal.dot(halfVector), 0.0, 1.0),
+                                              material->shininess);
+            radiance = radiance + scene.light.intensity * (material->specular * highlight);
+            if (!material->glass)
+                radiance = radiance + scene.light.intensity * material->albedo * (material->diffuse * nDotL);
+        }
+
+        if (material->glass && bounces > 0)
+        {
+            const Medium inside{*material, medium};
+            const Medium *transmitted = entering ? &inside : (medium ? medium->outside : nullptr);
+            const double n1 = entering ? mediumIndex(medium) : material->refractiveIndex;
+            const double n2 = mediumIndex(transmitted);
+            const double eta = n1 / n2;
+            const double cosine = std::clamp(-direction.dot(normal), 0.0, 1.0);
+            const double sinSquared = eta * eta * (1 - cosine * cosine);
+            const Vec3 reflected = (direction + normal * (2 * cosine)).normalized();
+
+            if (sinSquared >= 1)
+            {
+                radiance = radiance + trace(scene, toLight, above, reflected, medium, bounces - 1);
+            }
+            else
+            {
+                const double contrast = (n1 - n2) / (n1 + n2);
+                const double r0 = contrast * contrast;
+                const double transmittedCosine = std::sqrt(1 - sinSquared);
+                const double fresnelCosine = n1 > n2 ? transmittedCosine : cosine;
+                const double fresnel = r0 + (1 - r0) * std::pow(1 - fresnelCosine, 5);
+                const Vec3 refracted = (direction * eta + normal * (eta * cosine - transmittedCosine)).normalized();
+                radiance = radiance + trace(scene, toLight, above, reflected, medium, bounces - 1) * fresnel + trace(scene, toLight, point - normal * rayEpsilon, refracted, transmitted, bounces - 1) * (1 - fresnel);
+            }
+        }
+
+        if (medium)
+            radiance = radiance * attenuation(medium->material.absorption, hit.distance);
+        return radiance;
+    }
+
+    std::uint8_t encodeChannel(double linear)
+    {
+        const double mapped = linear / (1 + linear);
+        return static_cast<std::uint8_t>(std::lround(255 * std::pow(mapped, 1.0 / 2.2)));
+    }
+
+    std::uint32_t encodePixel(Vec3 radiance)
+    {
+        return std::bit_cast<std::uint32_t>(std::array<std::uint8_t, 4>{
+            encodeChannel(radiance.x), encodeChannel(radiance.y), encodeChannel(radiance.z), 255});
+    }
+}
+
+std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int width, int height) const
+{
+    if (width <= 0 || height <= 0)
+        return {};
+
+    const auto &camera = scene.camera;
+    const Vec3 forward = (camera.target - camera.position).normalized();
+    const Vec3 right = forward.cross(camera.up).normalized();
+    const Vec3 up = right.cross(forward);
+    const Vec3 toLight = scene.light.toLight.normalized();
+    const double halfHeight = std::tan(camera.verticalFovDegrees * std::numbers::pi / 360);
+    const double halfWidth = halfHeight * width / height;
+
+    std::vector<std::uint32_t> pixels(static_cast<std::size_t>(width) * height);
+    for (int y = 0; y < height; ++y)
+    {
+        const double filmY = (1 - 2 * (y + 0.5) / height) * halfHeight;
+        const Vec3 row = forward + up * filmY;
+        for (int x = 0; x < width; ++x)
+        {
+            const double filmX = (2 * (x + 0.5) / width - 1) * halfWidth;
+            const Vec3 direction = (row + right * filmX).normalized();
+            pixels[static_cast<std::size_t>(y) * width + x] =
+                encodePixel(trace(scene, toLight, camera.position, direction, nullptr, maxGlassBounces));
+        }
+    }
+    return pixels;
+}

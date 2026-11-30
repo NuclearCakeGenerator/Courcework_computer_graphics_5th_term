@@ -3,6 +3,9 @@
 #include <QImage>
 #include <QWidget>
 
+#include <cstdint>
+#include <vector>
+
 class RenderWidget : public QWidget
 {
 public:
@@ -12,5 +15,6 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 
 private:
+    const std::vector<std::uint32_t> pixels_;
     QImage frame_;
 };
