@@ -9,7 +9,7 @@
 
 namespace
 {
-    constexpr int maxGlassBounces = 6;
+    constexpr int maxGlassBounces = 8;
 
     struct SurfaceHit
     {
@@ -60,6 +60,12 @@ namespace
         const auto [hit, material] = nearestSurface(scene, origin, direction);
         if (!material)
             return sky(direction);
+        if (material->glass && bounces <= 0)
+        {
+            const Vec3 radiance = sky(direction);
+            return medium ? radiance * attenuation(medium->material.absorption, hit.distance)
+                          : radiance;
+        }
 
         const bool entering = direction.dot(hit.normal) < 0;
         const Vec3 normal = entering ? hit.normal : -hit.normal;
@@ -81,7 +87,7 @@ namespace
                 radiance = radiance + scene.light.intensity * material->albedo * (material->diffuse * nDotL);
         }
 
-        if (material->glass && bounces > 0)
+        if (material->glass)
         {
             const Medium inside{*material, medium};
             const Medium *transmitted = entering ? &inside : (medium ? medium->outside : nullptr);
