@@ -132,9 +132,10 @@ namespace
     }
 }
 
-std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int width, int height) const
+std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int width, int height,
+                                                    std::stop_token stop) const
 {
-    if (width <= 0 || height <= 0)
+    if (width <= 0 || height <= 0 || stop.stop_requested())
         return {};
 
     const auto &camera = scene.camera;
@@ -148,6 +149,9 @@ std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int widt
     std::vector<std::uint32_t> pixels(static_cast<std::size_t>(width) * height);
     for (int y = 0; y < height; ++y)
     {
+        if (stop.stop_requested())
+            return {};
+
         const double filmY = (1 - 2 * (y + 0.5) / height) * halfHeight;
         const Vec3 row = forward + up * filmY;
         for (int x = 0; x < width; ++x)

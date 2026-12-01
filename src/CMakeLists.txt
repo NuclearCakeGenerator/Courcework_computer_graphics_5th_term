@@ -28,6 +28,7 @@ add_executable(falling_spheres
     ui/RenderWidget.cpp
 )
 set_target_properties(falling_spheres PROPERTIES
+    AUTOMOC ON
     CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON
     CXX_EXTENSIONS OFF

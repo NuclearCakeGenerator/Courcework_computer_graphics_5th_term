@@ -73,6 +73,9 @@ MainWindow::MainWindow()
 
     auto *nextFrame = new QPushButton(tr("Следующий кадр"), panel);
     controls->addWidget(nextFrame);
+    nextFrame->setEnabled(false);
+    connect(viewport, &RenderWidget::renderingChanged, nextFrame,
+            [nextFrame](bool rendering) { nextFrame->setEnabled(!rendering); });
     connect(nextFrame, &QPushButton::clicked, viewport, &RenderWidget::advanceFrame);
     controls->addStretch();
 }
