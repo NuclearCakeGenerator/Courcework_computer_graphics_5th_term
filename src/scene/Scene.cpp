@@ -47,13 +47,13 @@ namespace
     }
 
     constexpr double rimHeight = 1.9;
-    constexpr double floorHeight = 0.17;
-
     std::unique_ptr<Polyhedron> makeContainer(int sides, double bottomRadius, double topRadius,
-                                              double radialThickness)
+                                              double wallThickness)
     {
         constexpr double baseHeight = 0.01;
-        const double floorFraction = (floorHeight - baseHeight) / (rimHeight - baseHeight);
+        const double floorHeight = baseHeight + wallThickness;
+        const double floorFraction = wallThickness / (rimHeight - baseHeight);
+        const double radialThickness = wallThickness / std::cos(std::numbers::pi / sides);
         const auto outsideBottom = ring(sides, bottomRadius, baseHeight);
         const auto outsideTop = ring(sides, topRadius, rimHeight);
         const auto insideBottom = ring(sides, std::lerp(bottomRadius, topRadius, floorFraction) - radialThickness, floorHeight);
@@ -76,12 +76,11 @@ namespace
 Scene makeDemoScene(const SceneParameters &parameters)
 {
     const int sides = static_cast<int>(parameters.faces);
-    // One world unit is 10 cm. Convert across-flats wall thickness to a ring radius offset.
+    // One world unit is 10 cm.
     const double bottomRadius = parameters.bottomDiameterCm * 0.05;
     const double topRadius = parameters.topDiameterCm * 0.05;
     const double wallThickness = parameters.wallThicknessMm * 0.01;
     const double apothemFactor = std::cos(std::numbers::pi / sides);
-    const double radialThickness = wallThickness / apothemFactor;
     const double clearance = std::min(bottomRadius, topRadius) * apothemFactor - wallThickness;
     const double sphereScale = std::min(1.0, clearance / 0.85);
     const double azimuth = parameters.lightAzimuthDegrees * std::numbers::pi / 180;
@@ -93,7 +92,7 @@ Scene makeDemoScene(const SceneParameters &parameters)
     };
 
     scene.objects.push_back({makePlatform(), {.albedo = {0.11, 0.16, 0.22}}});
-    scene.objects.push_back({makeContainer(sides, bottomRadius, topRadius, radialThickness),
+    scene.objects.push_back({makeContainer(sides, bottomRadius, topRadius, wallThickness),
                              {.specular = 0.22, .shininess = 96, .glass = true, .absorption = {0.7, 0.15, 0.08}}});
 
     const auto addSphere = [&](Vec3 center, double radius, Material material)
