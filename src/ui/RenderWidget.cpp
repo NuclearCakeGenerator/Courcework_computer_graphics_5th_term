@@ -19,10 +19,10 @@ namespace
 class RenderWorker : public QObject
 {
 public:
-    std::vector<std::uint32_t> render(bool advance, std::stop_token stop)
+    std::vector<std::uint32_t> render(const SceneParameters &parameters, bool advance, std::stop_token stop)
     {
-        if (!simulation_)
-            simulation_.emplace(makeDemoScene());
+        if (!advance)
+            simulation_.emplace(makeDemoScene(parameters));
 
         if (advance)
             simulation_->advanceFrame();
@@ -57,33 +57,52 @@ void RenderWidget::advanceFrame()
     requestFrame(true);
 }
 
+void RenderWidget::setSceneParameter(double SceneParameters::*parameter, double value)
+{
+    parameters_.*parameter = value;
+    if (rendering_)
+    {
+        resetPending_ = true;
+        stop_.request_stop();
+    }
+    else
+    {
+        requestFrame(false);
+    }
+}
+
 void RenderWidget::requestFrame(bool advance)
 {
     if (rendering_)
         return;
 
     rendering_ = true;
-    const auto stop = stop_.get_token();
-    QMetaObject::invokeMethod(worker_, [this, worker = worker_, advance, stop]
-                              {
-        auto pixels = worker->render(advance, stop);
-        if (!pixels.empty() && !stop.stop_requested())
+    stop_ = std::stop_source{};
+    QMetaObject::invokeMethod(worker_,
+        [this, worker = worker_, parameters = parameters_, advance, stop = stop_.get_token()]
         {
+            auto pixels = worker->render(parameters, advance, stop);
             QMetaObject::invokeMethod(this, [this, pixels = std::move(pixels)]() mutable {
-                displayFrame(std::move(pixels));
+                finishFrame(std::move(pixels));
             }, Qt::QueuedConnection);
-        } }, Qt::QueuedConnection);
+        }, Qt::QueuedConnection);
     emit renderingChanged(true);
 }
 
-void RenderWidget::displayFrame(std::vector<std::uint32_t> pixels)
+void RenderWidget::finishFrame(std::vector<std::uint32_t> pixels)
 {
+    rendering_ = false;
+    if (std::exchange(resetPending_, false))
+    {
+        requestFrame(false);
+        return;
+    }
+
     frame_ = QImage();
     pixels_ = std::move(pixels);
     frame_ = QImage(reinterpret_cast<const uchar *>(pixels_.data()), frameWidth, frameHeight,
                     frameWidth * sizeof(std::uint32_t), QImage::Format_RGBA8888);
     update();
-    rendering_ = false;
     emit renderingChanged(false);
 }
 

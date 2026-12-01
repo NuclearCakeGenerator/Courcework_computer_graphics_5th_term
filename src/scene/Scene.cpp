@@ -46,13 +46,18 @@ namespace
         return std::make_unique<Polyhedron>(std::move(faces));
     }
 
-    std::unique_ptr<Polyhedron> makeContainer()
+    constexpr double rimHeight = 1.9;
+    constexpr double floorHeight = 0.17;
+
+    std::unique_ptr<Polyhedron> makeContainer(int sides, double bottomRadius, double topRadius,
+                                              double radialThickness)
     {
-        constexpr int sides = 6;
-        const auto outsideBottom = ring(sides, 1.49, 0.01);
-        const auto outsideTop = ring(sides, 1.96, 1.9);
-        const auto insideBottom = ring(sides, 1.40, 0.17);
-        const auto insideTop = ring(sides, 1.83, 1.9);
+        constexpr double baseHeight = 0.01;
+        const double floorFraction = (floorHeight - baseHeight) / (rimHeight - baseHeight);
+        const auto outsideBottom = ring(sides, bottomRadius, baseHeight);
+        const auto outsideTop = ring(sides, topRadius, rimHeight);
+        const auto insideBottom = ring(sides, std::lerp(bottomRadius, topRadius, floorFraction) - radialThickness, floorHeight);
+        const auto insideTop = ring(sides, topRadius - radialThickness, rimHeight);
         std::vector<Polygon> faces;
         addWalls(faces, outsideBottom, outsideTop);
         // Reversing the order makes inner-wall normals point into the cavity.
@@ -68,27 +73,48 @@ namespace
     }
 }
 
-Scene makeDemoScene()
+Scene makeDemoScene(const SceneParameters &parameters)
 {
+    const int sides = static_cast<int>(parameters.faces);
+    // One world unit is 10 cm. Convert across-flats wall thickness to a ring radius offset.
+    const double bottomRadius = parameters.bottomDiameterCm * 0.05;
+    const double topRadius = parameters.topDiameterCm * 0.05;
+    const double wallThickness = parameters.wallThicknessMm * 0.01;
+    const double apothemFactor = std::cos(std::numbers::pi / sides);
+    const double radialThickness = wallThickness / apothemFactor;
+    const double clearance = std::min(bottomRadius, topRadius) * apothemFactor - wallThickness;
+    const double sphereScale = std::min(1.0, clearance / 0.85);
+    const double azimuth = parameters.lightAzimuthDegrees * std::numbers::pi / 180;
+
     Scene scene{
         .camera = {{5.3, 3.8, 6.6}, {0, 1.25, 0}},
-        .light = {{-0.55, 0.85, 0.4}, {2.3, 2.2, 2.1}},
+        .light = {{-0.68 * std::sin(azimuth), 0.85, 0.68 * std::cos(azimuth)}, {2.3, 2.2, 2.1}},
         .objects = {},
     };
 
-    // scene.objects.push_back({std::make_unique<Polygon>(std::vector<Vec3>{
-    //                              {-50, -0.31, -50}, {-50, -0.31, 50}, {50, -0.31, 50}, {50, -0.31, -50}}),
-    //                          {.albedo = {0.39, 0.43, 0.48}, .specular = 0.05}});
     scene.objects.push_back({makePlatform(), {.albedo = {0.11, 0.16, 0.22}}});
-    scene.objects.push_back({makeContainer(),
+    scene.objects.push_back({makeContainer(sides, bottomRadius, topRadius, radialThickness),
                              {.specular = 0.22, .shininess = 96, .glass = true, .absorption = {0.7, 0.15, 0.08}}});
-    scene.objects.push_back({std::make_unique<Sphere>(Vec3{-0.62, 0.70, 0.25}, 0.50),
-                             {.albedo = {0.93, 0.17, 0.06}}});
-    scene.objects.push_back({std::make_unique<Sphere>(Vec3{0.46, 0.62, -0.44}, 0.43),
-                             {.albedo = {0.08, 0.48, 0.94}}});
-    scene.objects.push_back({std::make_unique<Sphere>(Vec3{0.67, 1.63, 0.45}, 0.39),
-                             {.albedo = {0.95, 0.63, 0.09}}});
-    scene.objects.push_back({std::make_unique<Sphere>(Vec3{-0.24, 2.79, 0.05}, 0.51),
-                             {.specular = 0.33, .shininess = 80, .glass = true, .absorption = {0.12, 0.45, 1.5}}});
+
+    const auto addSphere = [&](Vec3 center, double radius, Material material)
+    {
+        material.ambient = parameters.sphereAmbient;
+        material.diffuse = parameters.sphereDiffuse;
+        material.specular = parameters.sphereSpecular;
+        center.x *= sphereScale;
+        center.z *= sphereScale;
+        center.y = rimHeight + center.y * sphereScale;
+        scene.objects.push_back({std::make_unique<Sphere>(center, radius * sphereScale), material});
+    };
+
+    // Spawn above the rim with enough clearance for the smallest supported opening.
+    addSphere({-0.23, 0.58, 0.10}, 0.50, {.albedo = {0.93, 0.17, 0.06}});
+    addSphere({0.18, 1.62, -0.17}, 0.43, {.albedo = {0.08, 0.48, 0.94}});
+    addSphere({0.26, 2.56, 0.17}, 0.39, {.albedo = {0.95, 0.63, 0.09}});
+    addSphere({-0.09, 3.60, 0.02}, 0.51,
+              {.shininess = 80, .glass = true, .absorption = {0.12, 0.45, 1.5}});
+
+    scene.camera.target.y = 1.9;
+    scene.camera.verticalFovDegrees = 53;
     return scene;
 }

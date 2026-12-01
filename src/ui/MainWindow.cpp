@@ -36,40 +36,47 @@ MainWindow::MainWindow()
         return new QFormLayout(group);
     };
 
-    const auto addSlider = [](QFormLayout *form, const QString &label,
-                              double minimum, double maximum, double initial,
+    SceneParameters defaults;
+    const auto addSlider = [viewport, defaults](QFormLayout *form, const QString &label,
+                              double minimum, double maximum, double SceneParameters::*parameter,
                               double step, const QString &suffix = QString())
     {
         auto *row = new QHBoxLayout;
         auto *slider = new QSlider(Qt::Horizontal);
         slider->setAccessibleName(label);
+        slider->setMinimumWidth(140);
         slider->setRange(0, std::lround((maximum - minimum) / step));
-        slider->setValue(std::lround((initial - minimum) / step));
+        slider->setValue(std::lround((defaults.*parameter - minimum) / step));
         auto *value = new QLabel;
         const auto updateValue = [value, minimum, step, suffix](int position)
         {
             value->setText(value->locale().toString(minimum + position * step) + suffix);
         };
         updateValue(slider->value());
-        connect(slider, &QSlider::valueChanged, value, updateValue);
+        connect(slider, &QSlider::valueChanged, viewport,
+                [viewport, updateValue, minimum, step, parameter](int position)
+                {
+                    updateValue(position);
+                    viewport->setSceneParameter(parameter, minimum + position * step);
+                });
         row->addWidget(slider, 1);
         row->addWidget(value);
         form->addRow(label, row);
     };
 
     auto *geometry = addGroup(tr("Контейнер"));
-    addSlider(geometry, tr("Количество граней"), 3, 100, 6, 1);
-    addSlider(geometry, tr("Диаметр дна"), 10, 50, 20, 1);
-    addSlider(geometry, tr("Диаметр верха"), 10, 50, 30, 1);
-    addSlider(geometry, tr("Толщина стенок"), 0.5, 10, 1, 0.5);
+    addSlider(geometry, tr("Количество граней"), 3, 100, &SceneParameters::faces, 1);
+    addSlider(geometry, tr("Диаметр дна"), 10, 50, &SceneParameters::bottomDiameterCm, 1, tr(" см"));
+    addSlider(geometry, tr("Диаметр верха"), 10, 50, &SceneParameters::topDiameterCm, 1, tr(" см"));
+    addSlider(geometry, tr("Толщина стенок"), 0.5, 10, &SceneParameters::wallThicknessMm, 0.5, tr(" мм"));
 
     auto *material = addGroup(tr("Поверхность сфер"));
-    addSlider(material, tr("Фоновый коэффициент"), 0, 1, 0.2, 0.05);
-    addSlider(material, tr("Диффузный коэффициент"), 0, 1, 0.7, 0.05);
-    addSlider(material, tr("Бликовый коэффициент"), 0, 1, 0.5, 0.05);
+    addSlider(material, tr("Фоновый коэффициент"), 0, 1, &SceneParameters::sphereAmbient, 0.05);
+    addSlider(material, tr("Диффузный коэффициент"), 0, 1, &SceneParameters::sphereDiffuse, 0.05);
+    addSlider(material, tr("Бликовый коэффициент"), 0, 1, &SceneParameters::sphereSpecular, 0.05);
 
     auto *lighting = addGroup(tr("Направленный свет"));
-    addSlider(lighting, tr("Угол"), 0, 360, 45, 1, QStringLiteral("°"));
+    addSlider(lighting, tr("Угол"), 0, 360, &SceneParameters::lightAzimuthDegrees, 1, QStringLiteral("°"));
 
     auto *nextFrame = new QPushButton(tr("Следующий кадр"), panel);
     controls->addWidget(nextFrame);
