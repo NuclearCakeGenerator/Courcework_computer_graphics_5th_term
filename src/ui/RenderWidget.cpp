@@ -12,8 +12,8 @@
 
 namespace
 {
-    constexpr int frameWidth = 1280;
-    constexpr int frameHeight = 960;
+    constexpr int frameWidth = 1000;
+    constexpr int frameHeight = 700;
 }
 
 class RenderWorker : public QObject
