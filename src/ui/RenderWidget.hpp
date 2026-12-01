@@ -1,5 +1,7 @@
 #pragma once
 
+#include "simulation/BulletSimulation.hpp"
+
 #include <QImage>
 #include <QWidget>
 
@@ -10,11 +12,15 @@ class RenderWidget : public QWidget
 {
 public:
     explicit RenderWidget(QWidget *parent = nullptr);
+    void advanceFrame();
 
 protected:
     void paintEvent(QPaintEvent *event) override;
 
 private:
-    const std::vector<std::uint32_t> pixels_;
+    void renderFrame();
+
+    BulletSimulation simulation_;
+    std::vector<std::uint32_t> pixels_;
     QImage frame_;
 };

@@ -19,7 +19,7 @@ struct Material
 
 struct SceneObject
 {
-    std::unique_ptr<const IObstacle> geometry;
+    std::unique_ptr<IObstacle> geometry;
     Material material;
 };
 

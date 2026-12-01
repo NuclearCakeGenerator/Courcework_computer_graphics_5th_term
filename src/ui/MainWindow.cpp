@@ -21,7 +21,8 @@ MainWindow::MainWindow()
     auto *content = new QWidget(this);
     setCentralWidget(content);
     auto *layout = new QHBoxLayout(content);
-    layout->addWidget(new RenderWidget(content), 1);
+    auto *viewport = new RenderWidget(content);
+    layout->addWidget(viewport, 1);
 
     auto *panel = new QWidget(content);
     layout->addWidget(panel);
@@ -70,9 +71,9 @@ MainWindow::MainWindow()
     auto *lighting = addGroup(tr("Направленный свет"));
     addSlider(lighting, tr("Угол"), 0, 360, 45, 1, QStringLiteral("°"));
 
-    auto *start = new QPushButton(tr("Запустить"), panel);
-    controls->addWidget(start);
-    // connect(start, &QPushButton::clicked, this, &MainWindow::exitStub);
+    auto *nextFrame = new QPushButton(tr("Следующий кадр"), panel);
+    controls->addWidget(nextFrame);
+    connect(nextFrame, &QPushButton::clicked, viewport, &RenderWidget::advanceFrame);
     controls->addStretch();
 }
 

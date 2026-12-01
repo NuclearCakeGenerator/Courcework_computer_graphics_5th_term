@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 project(FallingSpheres LANGUAGES CXX)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Bullet MODULE REQUIRED)
 
 add_library(software_renderer STATIC
     renderer/SoftwareRenderer.cpp
@@ -12,6 +13,14 @@ add_library(software_renderer STATIC
 target_include_directories(software_renderer PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(software_renderer PUBLIC cxx_std_20)
 set_target_properties(software_renderer PROPERTIES CXX_EXTENSIONS OFF)
+
+add_library(physics_simulation STATIC simulation/BulletSimulation.cpp)
+target_include_directories(physics_simulation SYSTEM PRIVATE ${BULLET_INCLUDE_DIRS})
+target_link_libraries(physics_simulation
+    PUBLIC software_renderer
+    PRIVATE ${BULLET_LIBRARIES}
+)
+set_target_properties(physics_simulation PROPERTIES CXX_EXTENSIONS OFF)
 
 add_executable(falling_spheres
     main.cpp
@@ -23,7 +32,7 @@ set_target_properties(falling_spheres PROPERTIES
     CXX_STANDARD_REQUIRED ON
     CXX_EXTENSIONS OFF
 )
-target_link_libraries(falling_spheres PRIVATE Qt6::Widgets software_renderer)
+target_link_libraries(falling_spheres PRIVATE Qt6::Widgets physics_simulation)
 
 if(MSVC)
     target_compile_options(falling_spheres PRIVATE /utf-8)
