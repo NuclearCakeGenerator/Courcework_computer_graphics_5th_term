@@ -1,5 +1,6 @@
 #include "MainWindow.hpp"
 #include "RenderWidget.hpp"
+#include "simulation/BulletSimulation.hpp"
 
 #include <QCoreApplication>
 #include <QFormLayout>
@@ -10,6 +11,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSlider>
+#include <QSpinBox>
 #include <QVBoxLayout>
 
 #include <cmath>
@@ -39,8 +41,8 @@ MainWindow::MainWindow()
 
     SceneParameters defaults;
     const auto addSlider = [viewport, defaults](QFormLayout *form, const QString &label,
-                              double minimum, double maximum, double SceneParameters::*parameter,
-                              double step, const QString &suffix = QString())
+                                                double minimum, double maximum, double SceneParameters::*parameter,
+                                                double step, const QString &suffix = QString())
     {
         auto *row = new QHBoxLayout;
         auto *slider = new QSlider(Qt::Horizontal);
@@ -79,18 +81,51 @@ MainWindow::MainWindow()
     auto *lighting = addGroup(tr("Направленный свет"));
     addSlider(lighting, tr("Угол"), 0, 360, &SceneParameters::lightAzimuthDegrees, 1, QStringLiteral("°"));
 
+    auto *video = addGroup(tr("Видео"));
+    auto *duration = new QSpinBox;
+    duration->setRange(1, 3600);
+    duration->setValue(3);
+    duration->setSuffix(tr(" с"));
+    video->addRow(tr("Длительность"), duration);
+
+    auto *fps = new QSpinBox;
+    fps->setRange(1, BulletSimulation::stepsPerSecond);
+    fps->setValue(30);
+    video->addRow(tr("Кадров в секунду"), fps);
+
+    auto *frameCount = new QLabel;
+    const auto updateFrameCount = [this, duration, fps, frameCount]
+    {
+        frameCount->setText(locale().toString(duration->value() * fps->value()));
+    };
+    connect(duration, &QSpinBox::valueChanged, frameCount, updateFrameCount);
+    connect(fps, &QSpinBox::valueChanged, frameCount, updateFrameCount);
+    updateFrameCount();
+    video->addRow(tr("Всего кадров"), frameCount);
+
     auto *progress = new QProgressBar(panel);
     progress->setRange(0, 100);
     progress->setValue(0);
     controls->addWidget(progress);
+    connect(viewport, &RenderWidget::frameStarted, progress, [this, progress](int number, int total)
+            { progress->setFormat(tr("Кадр %1 из %2 — %p%").arg(number).arg(total)); });
     connect(viewport, &RenderWidget::frameProgressChanged, progress, &QProgressBar::setValue);
 
-    auto *nextFrame = new QPushButton(tr("Следующий кадр"), panel);
-    controls->addWidget(nextFrame);
-    nextFrame->setEnabled(false);
-    connect(viewport, &RenderWidget::renderingChanged, nextFrame,
-            [nextFrame](bool rendering) { nextFrame->setEnabled(!rendering); });
-    connect(nextFrame, &QPushButton::clicked, viewport, &RenderWidget::advanceFrame);
+    auto *start = new QPushButton(tr("Начать рендеринг"), panel);
+    controls->addWidget(start);
+    connect(start, &QPushButton::clicked, viewport, [viewport, duration, fps]
+            { viewport->startRender(duration->value(), fps->value()); });
+
+    for (auto *form : {geometry, material, lighting, video})
+    {
+        auto *group = form->parentWidget();
+        connect(viewport, &RenderWidget::renderingChanged, group,
+                [group](bool rendering)
+                { group->setEnabled(!rendering); });
+    }
+    connect(viewport, &RenderWidget::renderingChanged, start,
+            [start](bool rendering)
+            { start->setEnabled(!rendering); });
     controls->addStretch();
 }
 

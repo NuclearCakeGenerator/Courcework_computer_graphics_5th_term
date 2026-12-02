@@ -19,15 +19,24 @@ namespace
 class RenderWorker : public QObject
 {
 public:
-    std::vector<std::uint32_t> render(const SceneParameters &parameters, bool advance,
+    std::vector<std::uint32_t> render(const SceneParameters &parameters, int frameIndex, int framesPerSecond,
                                       std::stop_token stop,
                                       const SoftwareRenderer::ProgressCallback &onProgress)
     {
-        if (!advance)
+        if (frameIndex == 0)
+        {
             simulation_.emplace(makeDemoScene(parameters));
-
-        if (advance)
-            simulation_->advanceFrame();
+        }
+        else
+        {
+            // Derive the target tick from the frame index to avoid accumulating rounding error.
+            const auto physicsTick = [framesPerSecond](std::int64_t index)
+            {
+                return index * BulletSimulation::stepsPerSecond / framesPerSecond;
+            };
+            const int steps = static_cast<int>(physicsTick(frameIndex) - physicsTick(frameIndex - 1));
+            simulation_->advanceFrame(steps);
+        }
 
         return SoftwareRenderer{}.render(simulation_->scene(), frameWidth, frameHeight, stop, onProgress);
     }
@@ -44,7 +53,6 @@ RenderWidget::RenderWidget(QWidget *parent)
     worker_->moveToThread(&renderThread_);
     connect(&renderThread_, &QThread::finished, worker_, &QObject::deleteLater);
     renderThread_.start();
-    requestFrame(false);
 }
 
 RenderWidget::~RenderWidget()
@@ -54,35 +62,35 @@ RenderWidget::~RenderWidget()
     renderThread_.wait();
 }
 
-void RenderWidget::advanceFrame()
+void RenderWidget::startRender(int durationSeconds, int framesPerSecond)
 {
-    requestFrame(true);
+    if (rendering_ || durationSeconds < 1 || durationSeconds > 3600 ||
+        framesPerSecond < 1 || framesPerSecond > BulletSimulation::stepsPerSecond)
+        return;
+
+    frameIndex_ = 0;
+    frameCount_ = durationSeconds * framesPerSecond;
+    framesPerSecond_ = framesPerSecond;
+    rendering_ = true;
+    stop_ = std::stop_source{};
+    emit renderingChanged(true);
+    requestFrame();
 }
 
 void RenderWidget::setSceneParameter(double SceneParameters::*parameter, double value)
 {
-    parameters_.*parameter = value;
-    if (rendering_)
-    {
-        resetPending_ = true;
-        stop_.request_stop();
-    }
-    else
-    {
-        requestFrame(false);
-    }
+    if (!rendering_)
+        parameters_.*parameter = value;
 }
 
-void RenderWidget::requestFrame(bool advance)
+void RenderWidget::requestFrame()
 {
-    if (rendering_)
-        return;
+    emit frameStarted(frameIndex_ + 1, frameCount_);
+    emit frameProgressChanged(0);
 
-    rendering_ = true;
-    stop_ = std::stop_source{};
-    QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, advance, stop = stop_.get_token()]
+    QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, index = frameIndex_, fps = framesPerSecond_, stop = stop_.get_token()]
                               {
-            auto pixels = worker->render(parameters, advance, stop, [this, stop](int percent) {
+            auto pixels = worker->render(parameters, index, fps, stop, [this, stop](int percent) {
                 if (percent == 100 || stop.stop_requested())
                     return;
 
@@ -94,26 +102,26 @@ void RenderWidget::requestFrame(bool advance)
             QMetaObject::invokeMethod(this, [this, pixels = std::move(pixels)]() mutable {
                 finishFrame(std::move(pixels));
             }, Qt::QueuedConnection); }, Qt::QueuedConnection);
-    emit frameProgressChanged(0);
-    emit renderingChanged(true);
 }
 
 void RenderWidget::finishFrame(std::vector<std::uint32_t> pixels)
 {
-    rendering_ = false;
-    if (std::exchange(resetPending_, false))
-    {
-        requestFrame(false);
-        return;
-    }
-
     frame_ = QImage();
     pixels_ = std::move(pixels);
     frame_ = QImage(reinterpret_cast<const uchar *>(pixels_.data()), frameWidth, frameHeight,
                     frameWidth * sizeof(std::uint32_t), QImage::Format_RGBA8888);
     update();
     emit frameProgressChanged(100);
-    emit renderingChanged(false);
+    ++frameIndex_;
+    if (frameIndex_ < frameCount_)
+    {
+        requestFrame();
+    }
+    else
+    {
+        rendering_ = false;
+        emit renderingChanged(false);
+    }
 }
 
 void RenderWidget::paintEvent(QPaintEvent *)

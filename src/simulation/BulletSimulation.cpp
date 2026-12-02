@@ -11,8 +11,7 @@
 
 namespace
 {
-    constexpr btScalar timeStep = btScalar(1) / 120;
-    constexpr int stepsPerFrame = 4;
+    constexpr btScalar timeStep = btScalar(1) / BulletSimulation::stepsPerSecond;
 
     btVector3 toBullet(Vec3 v)
     {
@@ -122,9 +121,9 @@ BulletSimulation::BulletSimulation(Scene scene) : world_(std::make_unique<World>
 
 BulletSimulation::~BulletSimulation() = default;
 
-void BulletSimulation::advanceFrame()
+void BulletSimulation::advanceFrame(int steps)
 {
-    for (int step = 0; step < stepsPerFrame; ++step)
+    for (int step = 0; step < steps; ++step)
         world_->dynamics.stepSimulation(timeStep, 0); // One externally timed, fixed step.
 
     for (const auto &collider : world_->colliders)

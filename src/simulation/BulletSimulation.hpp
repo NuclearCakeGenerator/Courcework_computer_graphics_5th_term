@@ -10,7 +10,8 @@ public:
     explicit BulletSimulation(Scene scene);
     ~BulletSimulation();
 
-    void advanceFrame();
+    static constexpr int stepsPerSecond = 120;
+    void advanceFrame(int steps = 4);
     const Scene &scene() const;
 
 private:
