@@ -52,7 +52,7 @@ struct SceneParameters
     double faces = 6;
     double bottomDiameterCm = 20;
     double topDiameterCm = 30;
-    double wallThicknessMm = 4;
+    double wallThicknessMm = 10;
     double sphereAmbient = 0.2;
     double sphereDiffuse = 0.7;
     double sphereSpecular = 0.5;

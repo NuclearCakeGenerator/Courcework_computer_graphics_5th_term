@@ -134,7 +134,7 @@ MainWindow::MainWindow()
     connect(viewport, &RenderWidget::renderingChanged, start,
             [start](bool rendering)
             { start->setEnabled(!rendering); });
-    auto *play = new QPushButton(tr("Воспроизвести"), panel);
+    auto *play = new QPushButton(tr("Воспроизвести видео"), panel);
     play->setEnabled(false);
     controls->addWidget(play);
     connect(play, &QPushButton::clicked, viewport, &RenderWidget::playVideo);

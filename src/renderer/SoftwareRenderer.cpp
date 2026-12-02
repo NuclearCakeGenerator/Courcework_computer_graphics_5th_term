@@ -3,9 +3,13 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <cmath>
+#include <condition_variable>
+#include <mutex>
 #include <numbers>
+#include <thread>
 
 namespace
 {
@@ -132,6 +136,12 @@ namespace
     }
 }
 
+SoftwareRenderer::SoftwareRenderer(unsigned workers, unsigned slicesPerWorker)
+    : workerCount_(workers == 0 ? std::max(1u, std::thread::hardware_concurrency()) : workers),
+      slicesPerWorker_(std::max(1u, slicesPerWorker))
+{
+}
+
 std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int width, int height,
                                                     std::stop_token stop,
                                                     const ProgressCallback &onProgress) const
@@ -154,29 +164,83 @@ std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, const Ca
     const double halfWidth = halfHeight * width / height;
 
     std::vector<std::uint32_t> pixels(static_cast<std::size_t>(width) * height);
-    int lastPercent = 0;
-    for (int y = 0; y < height; ++y)
-    {
-        if (stop.stop_requested())
-            return {};
+    const unsigned rowCount = static_cast<unsigned>(height);
+    const unsigned workers = std::min(workerCount_, rowCount);
+    const unsigned sliceCount = workers * std::min(slicesPerWorker_, rowCount / workers);
+    std::atomic<std::uint64_t> nextSlice{0};
 
-        const double filmY = (1 - 2 * (y + 0.5) / height) * halfHeight;
-        const Vec3 row = forward + up * filmY;
-        for (int x = 0; x < width; ++x)
+    std::mutex progressMutex;
+    std::condition_variable progressChanged;
+    unsigned completedRows = 0;
+    unsigned activeWorkers = workers;
+
+    const auto renderSlices = [&](std::stop_token workerStop)
+    {
+        while (!stop.stop_requested() && !workerStop.stop_requested())
         {
-            const double filmX = (2 * (x + 0.5) / width - 1) * halfWidth;
-            const Vec3 direction = (row + right * filmX).normalized();
-            pixels[static_cast<std::size_t>(y) * width + x] =
-                encodePixel(trace(scene, toLight, camera.position, direction, nullptr, maxGlassBounces));
+            const auto slice = nextSlice.fetch_add(1, std::memory_order_relaxed);
+            if (slice >= sliceCount)
+                break;
+
+            const int begin = static_cast<int>(slice * rowCount / sliceCount);
+            const int end = static_cast<int>((slice + 1) * rowCount / sliceCount);
+            int y = begin;
+            for (; y < end && !stop.stop_requested() && !workerStop.stop_requested(); ++y)
+            {
+                const double filmY = (1 - 2 * (y + 0.5) / height) * halfHeight;
+                const Vec3 row = forward + up * filmY;
+                for (int x = 0; x < width; ++x)
+                {
+                    const double filmX = (2 * (x + 0.5) / width - 1) * halfWidth;
+                    const Vec3 direction = (row + right * filmX).normalized();
+                    pixels[static_cast<std::size_t>(y) * width + x] =
+                        encodePixel(trace(scene, toLight, camera.position, direction, nullptr, maxGlassBounces));
+                }
+            }
+
+            {
+                std::lock_guard lock(progressMutex);
+                completedRows += y - begin;
+            }
+            progressChanged.notify_one();
         }
 
-        // Every finished row accounts for width completed pixels.
-        const int percent = static_cast<int>(100LL * (y + 1) / height);
-        if (onProgress && percent > lastPercent)
+        {
+            std::lock_guard lock(progressMutex);
+            --activeWorkers;
+        }
+        progressChanged.notify_one();
+    };
+
+    std::vector<std::jthread> threads;
+    threads.reserve(workers);
+    for (unsigned i = 0; i < workers; ++i)
+        threads.emplace_back(renderSlices);
+
+    unsigned reportedRows = 0;
+    int lastPercent = 0;
+    for (;;)
+    {
+        std::unique_lock lock(progressMutex);
+        progressChanged.wait(lock, [&]
+                             { return completedRows != reportedRows || activeWorkers == 0; });
+        reportedRows = completedRows;
+        const bool finished = activeWorkers == 0;
+        lock.unlock();
+
+        // All rows have the same number of pixels. Invoke callbacks on the calling thread.
+        const int percent = static_cast<int>(100LL * reportedRows / rowCount);
+        if (onProgress && percent > lastPercent && !stop.stop_requested())
         {
             lastPercent = percent;
             onProgress(percent);
         }
+        if (finished)
+            break;
     }
+
+    threads.clear();
+    if (stop.stop_requested())
+        return {};
     return pixels;
 }

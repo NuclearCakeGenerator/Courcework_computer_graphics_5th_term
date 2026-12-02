@@ -4,6 +4,7 @@ project(FallingSpheres LANGUAGES CXX)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 find_package(Bullet MODULE REQUIRED)
+find_package(Threads REQUIRED)
 
 add_library(software_renderer STATIC
     renderer/SoftwareRenderer.cpp
@@ -12,6 +13,7 @@ add_library(software_renderer STATIC
 )
 target_include_directories(software_renderer PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(software_renderer PUBLIC cxx_std_20)
+target_link_libraries(software_renderer PRIVATE Threads::Threads)
 set_target_properties(software_renderer PROPERTIES CXX_EXTENSIONS OFF)
 
 add_library(physics_simulation STATIC simulation/BulletSimulation.cpp)
