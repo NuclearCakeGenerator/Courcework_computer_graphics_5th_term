@@ -9,8 +9,8 @@
 
 namespace
 {
-constexpr int processTimeoutMs = 30000;
-constexpr int cancellationIntervalMs = 100;
+    constexpr int processTimeoutMs = 30000;
+    constexpr int cancellationIntervalMs = 100;
 }
 
 VideoEncoder::VideoEncoder(QString path) : path_(std::move(path)) {}
@@ -34,17 +34,15 @@ QString VideoEncoder::start(int width, int height, int fps)
         return QStringLiteral("FFmpeg was not found on PATH.");
 
     process_.setStandardOutputFile(QProcess::nullDevice());
-    process_.start(executable, {
-        QStringLiteral("-hide_banner"), QStringLiteral("-loglevel"), QStringLiteral("error"),
-        QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("rawvideo"),
-        QStringLiteral("-pixel_format"), QStringLiteral("rgba"),
-        QStringLiteral("-video_size"), QStringLiteral("%1x%2").arg(width).arg(height),
-        QStringLiteral("-framerate"), QString::number(fps),
-        QStringLiteral("-i"), QStringLiteral("pipe:0"),
-        QStringLiteral("-c:v"), QStringLiteral("libx264"),
-        QStringLiteral("-preset"), QStringLiteral("fast"),
-        QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"), path_
-    });
+    process_.start(executable, {QStringLiteral("-hide_banner"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+                                QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("rawvideo"),
+                                QStringLiteral("-pixel_format"), QStringLiteral("rgba"),
+                                QStringLiteral("-video_size"), QStringLiteral("%1x%2").arg(width).arg(height),
+                                QStringLiteral("-framerate"), QString::number(fps),
+                                QStringLiteral("-i"), QStringLiteral("pipe:0"),
+                                QStringLiteral("-c:v"), QStringLiteral("libx264"),
+                                QStringLiteral("-preset"), QStringLiteral("fast"),
+                                QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"), path_});
 
     return process_.waitForStarted(5000) ? QString{} : errorMessage();
 }
@@ -70,6 +68,9 @@ QString VideoEncoder::appendFrame(std::span<const std::uint32_t> pixels, std::st
 
 QString VideoEncoder::finish(std::stop_token stop)
 {
+    if (complete_ || stop.stop_requested())
+        return {};
+
     process_.closeWriteChannel();
     QElapsedTimer timer;
     timer.start();

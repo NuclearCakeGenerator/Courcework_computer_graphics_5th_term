@@ -50,6 +50,7 @@ private:
     QThread renderThread_;
     RenderWorker *worker_;
     std::stop_source stop_;
+    std::stop_source partialVideoStop_;
     SceneParameters parameters_;
     int frameIndex_ = 0;
     int frameCount_ = 0;

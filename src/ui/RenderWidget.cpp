@@ -36,6 +36,7 @@ public:
     {
         if (frameIndex == 0)
         {
+            writtenFrames_ = 0;
             encoder_.emplace(path);
             if (const auto error = encoder_->start(frameWidth, frameHeight, framesPerSecond); !error.isEmpty())
             {
@@ -61,12 +62,30 @@ public:
         auto pixels = SoftwareRenderer{}.render(scene, camera, frameWidth, frameHeight, stop, onProgress);
         QString error;
         if (!stop.stop_requested())
+        {
             error = encoder_->appendFrame(pixels, stop);
+            if (error.isEmpty())
+                ++writtenFrames_;
+        }
         if (last && error.isEmpty() && !stop.stop_requested())
             error = encoder_->finish(stop);
-        if (last || !error.isEmpty() || stop.stop_requested())
+        if (!error.isEmpty())
             abortVideo();
         return {std::move(pixels), std::move(error)};
+    }
+
+    std::pair<int, QString> finishPartialVideo(std::stop_token stop)
+    {
+        int frames = 0;
+        QString error;
+        if (encoder_ && writtenFrames_ > 0 && !stop.stop_requested())
+        {
+            error = encoder_->finish(stop);
+            if (error.isEmpty() && !stop.stop_requested())
+                frames = writtenFrames_;
+        }
+        abortVideo();
+        return {frames, std::move(error)};
     }
 
     void abortVideo()
@@ -77,6 +96,7 @@ public:
 private:
     std::optional<BulletSimulation> simulation_;
     std::optional<VideoEncoder> encoder_;
+    int writtenFrames_ = 0;
 };
 
 RenderWidget::RenderWidget(QWidget *parent)
@@ -114,6 +134,7 @@ RenderWidget::~RenderWidget()
     }
 
     stop_.request_stop();
+    partialVideoStop_.request_stop();
     renderThread_.quit();
     renderThread_.wait();
 }
@@ -131,6 +152,8 @@ void RenderWidget::startRender(int durationSeconds, int framesPerSecond)
     }
 
     videoReady_ = false;
+    partialVideoStop_.request_stop();
+    partialVideoStop_ = std::stop_source{};
     emit videoAvailableChanged(false);
     frameIndex_ = 0;
     frameCount_ = durationSeconds * framesPerSecond;
@@ -151,11 +174,21 @@ void RenderWidget::resetRender()
         return;
 
     stop_.request_stop();
-    QMetaObject::invokeMethod(worker_, [worker = worker_]
-                              { worker->abortVideo(); }, Qt::QueuedConnection);
+    QMetaObject::invokeMethod(worker_, [this, worker = worker_, stop = partialVideoStop_.get_token()]
+                              {
+            auto [frames, error] = worker->finishPartialVideo(stop);
+            QMetaObject::invokeMethod(this, [this, stop, frames, error = std::move(error)]
+            {
+                if (stop.stop_requested())
+                    return;
+                emit completedFramesChanged(frames, frameCount_);
+                videoReady_ = frames > 0;
+                emit videoAvailableChanged(videoReady_);
+                if (!error.isEmpty())
+                    emit videoError(error);
+            }, Qt::QueuedConnection); }, Qt::QueuedConnection);
     rendering_ = false;
     emit frameProgressChanged(0);
-    emit completedFramesChanged(0, frameCount_);
     emit renderingChanged(false);
 }
 

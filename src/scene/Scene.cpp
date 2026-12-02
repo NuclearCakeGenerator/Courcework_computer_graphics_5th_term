@@ -97,7 +97,7 @@ Scene makeDemoScene(const SceneParameters &parameters)
     const double azimuth = parameters.lightAzimuthDegrees * std::numbers::pi / 180;
 
     Scene scene{
-        .camera = {{5.3, 3.8, 6.6}, {0, 1.25, 0}},
+        .camera = {{8, 4, 0}, {0, 1.25, 0}},
         .light = {{-0.68 * std::sin(azimuth), 0.85, 0.68 * std::cos(azimuth)}, {2.3, 2.2, 2.1}},
         .objects = {},
     };
@@ -124,7 +124,7 @@ Scene makeDemoScene(const SceneParameters &parameters)
     addSphere({-0.09, 3.60, 0.02}, 0.51,
               {.shininess = 80, .glass = true, .absorption = {0.12, 0.45, 1.5}});
 
-    scene.camera.target.y = 1.9;
+    // scene.camera.target.y = 1.9;
     scene.camera.verticalFovDegrees = 53;
     return scene;
 }
