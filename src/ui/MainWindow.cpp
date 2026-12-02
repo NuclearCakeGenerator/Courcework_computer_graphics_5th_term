@@ -80,7 +80,7 @@ MainWindow::MainWindow()
     addSlider(material, tr("Бликовый коэффициент"), 0, 1, &SceneParameters::sphereSpecular, 0.05);
 
     auto *lighting = addGroup(tr("Направленный свет"));
-    addSlider(lighting, tr("Угол"), 0, 360, &SceneParameters::lightAzimuthDegrees, 1, QStringLiteral("°"));
+    addSlider(lighting, tr("Угол над горизонтом"), 0, 90, &SceneParameters::lightAltitudeDegrees, 1, QStringLiteral("°"));
 
     auto *video = addGroup(tr("Видео"));
     auto *duration = new QSpinBox;

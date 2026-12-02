@@ -56,7 +56,7 @@ struct SceneParameters
     double sphereAmbient = 0.2;
     double sphereDiffuse = 0.7;
     double sphereSpecular = 0.5;
-    double lightAzimuthDegrees = 45;
+    double lightAltitudeDegrees = 45;
 };
 
 Scene makeDemoScene(const SceneParameters &parameters = {});

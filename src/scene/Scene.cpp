@@ -94,11 +94,11 @@ Scene makeDemoScene(const SceneParameters &parameters)
     const double apothemFactor = std::cos(std::numbers::pi / sides);
     const double clearance = std::min(bottomRadius, topRadius) * apothemFactor - wallThickness;
     const double sphereScale = std::min(1.0, clearance / 0.85);
-    const double azimuth = parameters.lightAzimuthDegrees * std::numbers::pi / 180;
+    const double altitude = parameters.lightAltitudeDegrees * std::numbers::pi / 180;
 
     Scene scene{
-        .camera = {{8, 4, 0}, {0, 1.25, 0}},
-        .light = {{-0.68 * std::sin(azimuth), 0.85, 0.68 * std::cos(azimuth)}, {2.3, 2.2, 2.1}},
+        .camera = {.position = {8, 4, 0}, .target = {0, 1.25, 0}, .verticalFovDegrees = 50},
+        .light = {{0, std::sin(altitude), std::cos(altitude)}, {2, 2, 2}},
         .objects = {},
     };
 
@@ -124,7 +124,5 @@ Scene makeDemoScene(const SceneParameters &parameters)
     addSphere({-0.09, 3.60, 0.02}, 0.51,
               {.shininess = 80, .glass = true, .absorption = {0.12, 0.45, 1.5}});
 
-    // scene.camera.target.y = 1.9;
-    scene.camera.verticalFovDegrees = 53;
     return scene;
 }
