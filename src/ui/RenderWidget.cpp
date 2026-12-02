@@ -73,8 +73,22 @@ void RenderWidget::startRender(int durationSeconds, int framesPerSecond)
     framesPerSecond_ = framesPerSecond;
     rendering_ = true;
     stop_ = std::stop_source{};
+    frame_ = QImage();
+    pixels_.clear();
+    update();
     emit renderingChanged(true);
     requestFrame();
+}
+
+void RenderWidget::resetRender()
+{
+    if (!rendering_)
+        return;
+
+    stop_.request_stop();
+    rendering_ = false;
+    emit frameProgressChanged(0);
+    emit renderingChanged(false);
 }
 
 void RenderWidget::setSceneParameter(double SceneParameters::*parameter, double value)
@@ -90,6 +104,9 @@ void RenderWidget::requestFrame()
 
     QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, index = frameIndex_, fps = framesPerSecond_, stop = stop_.get_token()]
                               {
+            if (stop.stop_requested())
+                return;
+
             auto pixels = worker->render(parameters, index, fps, stop, [this, stop](int percent) {
                 if (percent == 100 || stop.stop_requested())
                     return;
@@ -99,8 +116,9 @@ void RenderWidget::requestFrame()
                         emit frameProgressChanged(percent);
                 }, Qt::QueuedConnection);
             });
-            QMetaObject::invokeMethod(this, [this, pixels = std::move(pixels)]() mutable {
-                finishFrame(std::move(pixels));
+            QMetaObject::invokeMethod(this, [this, stop, pixels = std::move(pixels)]() mutable {
+                if (!stop.stop_requested())
+                    finishFrame(std::move(pixels));
             }, Qt::QueuedConnection); }, Qt::QueuedConnection);
 }
 

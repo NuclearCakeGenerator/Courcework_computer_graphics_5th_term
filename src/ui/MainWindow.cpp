@@ -116,6 +116,13 @@ MainWindow::MainWindow()
     connect(start, &QPushButton::clicked, viewport, [viewport, duration, fps]
             { viewport->startRender(duration->value(), fps->value()); });
 
+    auto *reset = new QPushButton(tr("Сбросить"), panel);
+    reset->setEnabled(false);
+    controls->addWidget(reset);
+    connect(reset, &QPushButton::clicked, viewport, &RenderWidget::resetRender);
+    connect(reset, &QPushButton::clicked, progress, &QProgressBar::resetFormat);
+    connect(viewport, &RenderWidget::renderingChanged, reset, &QPushButton::setEnabled);
+
     for (auto *form : {geometry, material, lighting, video})
     {
         auto *group = form->parentWidget();

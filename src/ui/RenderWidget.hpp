@@ -20,6 +20,7 @@ public:
     explicit RenderWidget(QWidget *parent = nullptr);
     ~RenderWidget() override;
     void startRender(int durationSeconds, int framesPerSecond);
+    void resetRender();
     void setSceneParameter(double SceneParameters::*parameter, double value);
 
 signals:
