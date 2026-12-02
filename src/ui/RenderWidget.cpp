@@ -141,6 +141,7 @@ void RenderWidget::startRender(int durationSeconds, int framesPerSecond)
     pixels_.clear();
     update();
     emit renderingChanged(true);
+    emit completedFramesChanged(0, frameCount_);
     requestFrame();
 }
 
@@ -154,6 +155,7 @@ void RenderWidget::resetRender()
                               { worker->abortVideo(); }, Qt::QueuedConnection);
     rendering_ = false;
     emit frameProgressChanged(0);
+    emit completedFramesChanged(0, frameCount_);
     emit renderingChanged(false);
 }
 
@@ -232,6 +234,7 @@ void RenderWidget::finishFrame(std::vector<std::uint32_t> pixels)
     update();
     emit frameProgressChanged(100);
     ++frameIndex_;
+    emit completedFramesChanged(frameIndex_, frameCount_);
     if (frameIndex_ < frameCount_)
     {
         requestFrame();

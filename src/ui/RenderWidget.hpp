@@ -30,6 +30,7 @@ signals:
     void renderingChanged(bool rendering);
     void frameStarted(int number, int total);
     void frameProgressChanged(int percent);
+    void completedFramesChanged(int completed, int total);
     void videoAvailableChanged(bool available);
     void playbackChanged(bool playing);
     void videoError(const QString &message);

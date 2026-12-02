@@ -91,7 +91,7 @@ struct BulletSimulation::World
         btRigidBody::btRigidBodyConstructionInfo info(mass, nullptr, collider.shape.get(), inertia);
         info.m_startWorldTransform = transform;
         info.m_friction = btScalar(0.55);
-        info.m_restitution = btScalar(0.35);
+        info.m_restitution = btScalar(0.9);
         collider.body = std::make_unique<btRigidBody>(info);
         if (collider.sphere)
         {

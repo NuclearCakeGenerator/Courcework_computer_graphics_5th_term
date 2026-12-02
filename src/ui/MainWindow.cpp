@@ -104,13 +104,33 @@ MainWindow::MainWindow()
     updateFrameCount();
     video->addRow(tr("Всего кадров"), frameCount);
 
-    auto *progress = new QProgressBar(panel);
-    progress->setRange(0, 100);
-    progress->setValue(0);
-    controls->addWidget(progress);
-    connect(viewport, &RenderWidget::frameStarted, progress, [this, progress](int number, int total)
-            { progress->setFormat(tr("Кадр %1 из %2 — %p%").arg(number).arg(total)); });
-    connect(viewport, &RenderWidget::frameProgressChanged, progress, &QProgressBar::setValue);
+    auto *frameProgress = new QProgressBar(panel);
+    frameProgress->setAccessibleName(tr("Текущий кадр"));
+    frameProgress->setFormat(tr("Текущий кадр — %p%"));
+    frameProgress->setRange(0, 100);
+    frameProgress->setValue(0);
+    controls->addWidget(frameProgress);
+    connect(viewport, &RenderWidget::frameProgressChanged, frameProgress, &QProgressBar::setValue);
+
+    auto *completedFrames = new QProgressBar(panel);
+    completedFrames->setAccessibleName(tr("Готовые кадры"));
+    completedFrames->setRange(0, duration->value() * fps->value());
+    completedFrames->setValue(0);
+    completedFrames->setFormat(tr("Готовые кадры — %v из %m"));
+    controls->addWidget(completedFrames);
+    const auto updatePendingTotal = [completedFrames, duration, fps]
+    {
+        if (completedFrames->value() == 0)
+            completedFrames->setMaximum(duration->value() * fps->value());
+    };
+    connect(duration, &QSpinBox::valueChanged, completedFrames, updatePendingTotal);
+    connect(fps, &QSpinBox::valueChanged, completedFrames, updatePendingTotal);
+    connect(viewport, &RenderWidget::completedFramesChanged, completedFrames,
+            [completedFrames](int completed, int total)
+            {
+                completedFrames->setRange(0, total);
+                completedFrames->setValue(completed);
+            });
 
     auto *start = new QPushButton(tr("Начать рендеринг"), panel);
     controls->addWidget(start);
@@ -121,7 +141,6 @@ MainWindow::MainWindow()
     reset->setEnabled(false);
     controls->addWidget(reset);
     connect(reset, &QPushButton::clicked, viewport, &RenderWidget::resetRender);
-    connect(reset, &QPushButton::clicked, progress, &QProgressBar::resetFormat);
     connect(viewport, &RenderWidget::renderingChanged, reset, &QPushButton::setEnabled);
 
     for (auto *form : {geometry, material, lighting, video})
@@ -140,10 +159,10 @@ MainWindow::MainWindow()
     connect(play, &QPushButton::clicked, viewport, &RenderWidget::playVideo);
     connect(viewport, &RenderWidget::videoAvailableChanged, play, &QPushButton::setEnabled);
     connect(viewport, &RenderWidget::playbackChanged, start,
-            [start](bool playing) { start->setEnabled(!playing); });
-    connect(viewport, &RenderWidget::videoError, this, [this](const QString &message) {
-        QMessageBox::warning(this, tr("Ошибка видео"), message);
-    });
+            [start](bool playing)
+            { start->setEnabled(!playing); });
+    connect(viewport, &RenderWidget::videoError, this, [this](const QString &message)
+            { QMessageBox::warning(this, tr("Ошибка видео"), message); });
     controls->addStretch();
 }
 
