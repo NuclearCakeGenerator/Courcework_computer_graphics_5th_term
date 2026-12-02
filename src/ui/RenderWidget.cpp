@@ -9,6 +9,7 @@
 #include <QPainter>
 #include <QStandardPaths>
 
+#include <numbers>
 #include <optional>
 #include <utility>
 
@@ -16,6 +17,7 @@ namespace
 {
     constexpr int frameWidth = 1000;
     constexpr int frameHeight = 700;
+    constexpr double cameraRadiansPerSecond = std::numbers::pi / 3;
 }
 
 struct RenderedFrame
@@ -53,7 +55,10 @@ public:
             simulation_->advanceFrame(steps);
         }
 
-        auto pixels = SoftwareRenderer{}.render(simulation_->scene(), frameWidth, frameHeight, stop, onProgress);
+        const auto &scene = simulation_->scene();
+        const double seconds = static_cast<double>(frameIndex) / framesPerSecond;
+        const auto camera = scene.camera.orbited(cameraRadiansPerSecond * seconds);
+        auto pixels = SoftwareRenderer{}.render(scene, camera, frameWidth, frameHeight, stop, onProgress);
         QString error;
         if (!stop.stop_requested())
             error = encoder_->appendFrame(pixels, stop);
@@ -166,7 +171,7 @@ void RenderWidget::playVideo()
 
     emit playbackChanged(true);
     emit videoAvailableChanged(false);
-    player_.start(executable, { QStringLiteral("-an"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+    player_.start(executable, {QStringLiteral("-an"), QStringLiteral("-loglevel"), QStringLiteral("error"),
                                QStringLiteral("-window_title"), tr("Падение сфер"), videoDirectory_.filePath(QStringLiteral("render.mp4"))});
 }
 

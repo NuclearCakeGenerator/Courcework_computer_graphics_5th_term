@@ -5,6 +5,7 @@
 #include <stop_token>
 #include <vector>
 
+struct Camera;
 struct Scene;
 
 class SoftwareRenderer
@@ -16,5 +17,8 @@ public:
     // A canceled render returns an empty buffer.
     [[nodiscard]] std::vector<std::uint32_t> render(const Scene &scene, int width, int height,
                                                     std::stop_token stop = {},
+                                                    const ProgressCallback &onProgress = {}) const;
+    [[nodiscard]] std::vector<std::uint32_t> render(const Scene &scene, const Camera &camera,
+                                                    int width, int height, std::stop_token stop = {},
                                                     const ProgressCallback &onProgress = {}) const;
 };

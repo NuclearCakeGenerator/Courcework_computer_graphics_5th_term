@@ -72,7 +72,7 @@ MainWindow::MainWindow()
     addSlider(geometry, tr("Количество граней"), 3, 100, &SceneParameters::faces, 1);
     addSlider(geometry, tr("Диаметр дна"), 10, 50, &SceneParameters::bottomDiameterCm, 1, tr(" см"));
     addSlider(geometry, tr("Диаметр верха"), 10, 50, &SceneParameters::topDiameterCm, 1, tr(" см"));
-    addSlider(geometry, tr("Толщина стенок"), 0.5, 10, &SceneParameters::wallThicknessMm, 0.5, tr(" мм"));
+    addSlider(geometry, tr("Толщина стенок"), 0.5, 30, &SceneParameters::wallThicknessMm, 0.5, tr(" мм"));
 
     auto *material = addGroup(tr("Поверхность сфер"));
     addSlider(material, tr("Фоновый коэффициент"), 0, 1, &SceneParameters::sphereAmbient, 0.05);

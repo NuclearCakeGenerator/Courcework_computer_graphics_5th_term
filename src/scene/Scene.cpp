@@ -73,6 +73,17 @@ namespace
     }
 }
 
+Camera Camera::orbited(double radians) const
+{
+    const Vec3 offset = position - target;
+    const double cosine = std::cos(radians);
+    const double sine = std::sin(radians);
+    Camera camera = *this;
+    camera.position = {target.x + offset.x * cosine + offset.z * sine, position.y,
+                       target.z - offset.x * sine + offset.z * cosine};
+    return camera;
+}
+
 Scene makeDemoScene(const SceneParameters &parameters)
 {
     const int sides = static_cast<int>(parameters.faces);

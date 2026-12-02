@@ -136,10 +136,16 @@ std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int widt
                                                     std::stop_token stop,
                                                     const ProgressCallback &onProgress) const
 {
+    return render(scene, scene.camera, width, height, stop, onProgress);
+}
+
+std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, const Camera &camera,
+                                                    int width, int height, std::stop_token stop,
+                                                    const ProgressCallback &onProgress) const
+{
     if (width <= 0 || height <= 0 || stop.stop_requested())
         return {};
 
-    const auto &camera = scene.camera;
     const Vec3 forward = (camera.target - camera.position).normalized();
     const Vec3 right = forward.cross(camera.up).normalized();
     const Vec3 up = right.cross(forward);

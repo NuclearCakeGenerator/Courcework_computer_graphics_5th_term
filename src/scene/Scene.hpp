@@ -29,6 +29,9 @@ struct Camera
     Vec3 target;
     Vec3 up{0, 1, 0};
     double verticalFovDegrees = 40;
+
+    // Positive angles orbit counterclockwise when viewed from above (+Y).
+    [[nodiscard]] Camera orbited(double radians) const;
 };
 
 struct DirectionalLight
