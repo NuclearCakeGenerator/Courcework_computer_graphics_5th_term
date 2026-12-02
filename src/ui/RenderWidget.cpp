@@ -173,7 +173,7 @@ void RenderWidget::playVideo()
 
     emit playbackChanged(true);
     emit videoAvailableChanged(false);
-    player_.start(executable, {QStringLiteral("-an"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+    player_.start(executable, {QStringLiteral("-loop"), QStringLiteral("-1"), QStringLiteral("-an"), QStringLiteral("-loglevel"), QStringLiteral("error"),
                                QStringLiteral("-window_title"), tr("Падение сфер"), videoDirectory_.filePath(QStringLiteral("render.mp4"))});
 }
 
