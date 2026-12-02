@@ -8,6 +8,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
+#include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSlider>
@@ -133,6 +134,16 @@ MainWindow::MainWindow()
     connect(viewport, &RenderWidget::renderingChanged, start,
             [start](bool rendering)
             { start->setEnabled(!rendering); });
+    auto *play = new QPushButton(tr("Воспроизвести"), panel);
+    play->setEnabled(false);
+    controls->addWidget(play);
+    connect(play, &QPushButton::clicked, viewport, &RenderWidget::playVideo);
+    connect(viewport, &RenderWidget::videoAvailableChanged, play, &QPushButton::setEnabled);
+    connect(viewport, &RenderWidget::playbackChanged, start,
+            [start](bool playing) { start->setEnabled(!playing); });
+    connect(viewport, &RenderWidget::videoError, this, [this](const QString &message) {
+        QMessageBox::warning(this, tr("Ошибка видео"), message);
+    });
     controls->addStretch();
 }
 

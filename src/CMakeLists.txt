@@ -26,6 +26,7 @@ add_executable(falling_spheres
     main.cpp
     ui/MainWindow.cpp
     ui/RenderWidget.cpp
+    ui/VideoEncoder.cpp
 )
 set_target_properties(falling_spheres PROPERTIES
     AUTOMOC ON

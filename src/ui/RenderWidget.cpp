@@ -1,4 +1,5 @@
 #include "RenderWidget.hpp"
+#include "VideoEncoder.hpp"
 
 #include "renderer/SoftwareRenderer.hpp"
 #include "scene/Scene.hpp"
@@ -6,6 +7,7 @@
 
 #include <QColor>
 #include <QPainter>
+#include <QStandardPaths>
 
 #include <optional>
 #include <utility>
@@ -16,15 +18,28 @@ namespace
     constexpr int frameHeight = 700;
 }
 
+struct RenderedFrame
+{
+    std::vector<std::uint32_t> pixels;
+    QString error;
+};
+
 class RenderWorker : public QObject
 {
 public:
-    std::vector<std::uint32_t> render(const SceneParameters &parameters, int frameIndex, int framesPerSecond,
-                                      std::stop_token stop,
-                                      const SoftwareRenderer::ProgressCallback &onProgress)
+    RenderedFrame render(const SceneParameters &parameters, int frameIndex, int framesPerSecond,
+                         bool last, const QString &path,
+                         std::stop_token stop,
+                         const SoftwareRenderer::ProgressCallback &onProgress)
     {
         if (frameIndex == 0)
         {
+            encoder_.emplace(path);
+            if (const auto error = encoder_->start(frameWidth, frameHeight, framesPerSecond); !error.isEmpty())
+            {
+                abortVideo();
+                return {{}, error};
+            }
             simulation_.emplace(makeDemoScene(parameters));
         }
         else
@@ -38,11 +53,25 @@ public:
             simulation_->advanceFrame(steps);
         }
 
-        return SoftwareRenderer{}.render(simulation_->scene(), frameWidth, frameHeight, stop, onProgress);
+        auto pixels = SoftwareRenderer{}.render(simulation_->scene(), frameWidth, frameHeight, stop, onProgress);
+        QString error;
+        if (!stop.stop_requested())
+            error = encoder_->appendFrame(pixels, stop);
+        if (last && error.isEmpty() && !stop.stop_requested())
+            error = encoder_->finish(stop);
+        if (last || !error.isEmpty() || stop.stop_requested())
+            abortVideo();
+        return {std::move(pixels), std::move(error)};
+    }
+
+    void abortVideo()
+    {
+        encoder_.reset();
     }
 
 private:
     std::optional<BulletSimulation> simulation_;
+    std::optional<VideoEncoder> encoder_;
 };
 
 RenderWidget::RenderWidget(QWidget *parent)
@@ -53,10 +82,32 @@ RenderWidget::RenderWidget(QWidget *parent)
     worker_->moveToThread(&renderThread_);
     connect(&renderThread_, &QThread::finished, worker_, &QObject::deleteLater);
     renderThread_.start();
+
+    player_.setStandardOutputFile(QProcess::nullDevice());
+    connect(&player_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error)
+            {
+        if (error == QProcess::FailedToStart)
+        {
+            finishPlayback();
+            emit videoError(player_.errorString());
+        } });
+    connect(&player_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status)
+            {
+        const auto detail = QString::fromLocal8Bit(player_.readAllStandardError()).trimmed();
+        finishPlayback();
+        if (code != 0 || status != QProcess::NormalExit)
+            emit videoError(detail.isEmpty() ? player_.errorString() : detail); });
 }
 
 RenderWidget::~RenderWidget()
 {
+    player_.disconnect(this);
+    if (player_.state() != QProcess::NotRunning)
+    {
+        player_.kill();
+        player_.waitForFinished();
+    }
+
     stop_.request_stop();
     renderThread_.quit();
     renderThread_.wait();
@@ -64,10 +115,18 @@ RenderWidget::~RenderWidget()
 
 void RenderWidget::startRender(int durationSeconds, int framesPerSecond)
 {
-    if (rendering_ || durationSeconds < 1 || durationSeconds > 3600 ||
+    if (rendering_ || player_.state() != QProcess::NotRunning || durationSeconds < 1 || durationSeconds > 3600 ||
         framesPerSecond < 1 || framesPerSecond > BulletSimulation::stepsPerSecond)
         return;
 
+    if (!videoDirectory_.isValid())
+    {
+        emit videoError(videoDirectory_.errorString());
+        return;
+    }
+
+    videoReady_ = false;
+    emit videoAvailableChanged(false);
     frameIndex_ = 0;
     frameCount_ = durationSeconds * framesPerSecond;
     framesPerSecond_ = framesPerSecond;
@@ -86,9 +145,35 @@ void RenderWidget::resetRender()
         return;
 
     stop_.request_stop();
+    QMetaObject::invokeMethod(worker_, [worker = worker_]
+                              { worker->abortVideo(); }, Qt::QueuedConnection);
     rendering_ = false;
     emit frameProgressChanged(0);
     emit renderingChanged(false);
+}
+
+void RenderWidget::playVideo()
+{
+    if (!videoReady_ || player_.state() != QProcess::NotRunning)
+        return;
+
+    const auto executable = QStandardPaths::findExecutable(QStringLiteral("ffplay"));
+    if (executable.isEmpty())
+    {
+        emit videoError(tr("FFplay is missing from PATH."));
+        return;
+    }
+
+    emit playbackChanged(true);
+    emit videoAvailableChanged(false);
+    player_.start(executable, { QStringLiteral("-an"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+                               QStringLiteral("-window_title"), tr("Падение сфер"), videoDirectory_.filePath(QStringLiteral("render.mp4"))});
+}
+
+void RenderWidget::finishPlayback()
+{
+    emit playbackChanged(false);
+    emit videoAvailableChanged(videoReady_);
 }
 
 void RenderWidget::setSceneParameter(double SceneParameters::*parameter, double value)
@@ -102,12 +187,12 @@ void RenderWidget::requestFrame()
     emit frameStarted(frameIndex_ + 1, frameCount_);
     emit frameProgressChanged(0);
 
-    QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, index = frameIndex_, fps = framesPerSecond_, stop = stop_.get_token()]
+    QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, index = frameIndex_, fps = framesPerSecond_, last = frameIndex_ + 1 == frameCount_, path = videoDirectory_.filePath(QStringLiteral("render.mp4")), stop = stop_.get_token()]
                               {
             if (stop.stop_requested())
                 return;
 
-            auto pixels = worker->render(parameters, index, fps, stop, [this, stop](int percent) {
+            auto result = worker->render(parameters, index, fps, last, path, stop, [this, stop](int percent) {
                 if (percent == 100 || stop.stop_requested())
                     return;
 
@@ -116,10 +201,21 @@ void RenderWidget::requestFrame()
                         emit frameProgressChanged(percent);
                 }, Qt::QueuedConnection);
             });
-            QMetaObject::invokeMethod(this, [this, stop, pixels = std::move(pixels)]() mutable {
-                if (!stop.stop_requested())
-                    finishFrame(std::move(pixels));
+            QMetaObject::invokeMethod(this, [this, stop, result = std::move(result)]() mutable {
+                if (stop.stop_requested())
+                    return;
+                if (result.error.isEmpty())
+                    finishFrame(std::move(result.pixels));
+                else
+                    failRender(result.error);
             }, Qt::QueuedConnection); }, Qt::QueuedConnection);
+}
+
+void RenderWidget::failRender(const QString &message)
+{
+    rendering_ = false;
+    emit renderingChanged(false);
+    emit videoError(message);
 }
 
 void RenderWidget::finishFrame(std::vector<std::uint32_t> pixels)
@@ -138,7 +234,9 @@ void RenderWidget::finishFrame(std::vector<std::uint32_t> pixels)
     else
     {
         rendering_ = false;
+        videoReady_ = true;
         emit renderingChanged(false);
+        emit videoAvailableChanged(true);
     }
 }
 
