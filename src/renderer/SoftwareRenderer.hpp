@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <stop_token>
 #include <vector>
 
@@ -9,8 +10,11 @@ struct Scene;
 class SoftwareRenderer
 {
 public:
+    using ProgressCallback = std::function<void(int percent)>;
+
     // Rows run top to bottom, with four RGBA bytes per pixel.
     // A canceled render returns an empty buffer.
     [[nodiscard]] std::vector<std::uint32_t> render(const Scene &scene, int width, int height,
-                                                    std::stop_token stop = {}) const;
+                                                    std::stop_token stop = {},
+                                                    const ProgressCallback &onProgress = {}) const;
 };

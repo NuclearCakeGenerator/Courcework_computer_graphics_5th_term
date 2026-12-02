@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QSlider>
 #include <QVBoxLayout>
@@ -77,6 +78,12 @@ MainWindow::MainWindow()
 
     auto *lighting = addGroup(tr("Направленный свет"));
     addSlider(lighting, tr("Угол"), 0, 360, &SceneParameters::lightAzimuthDegrees, 1, QStringLiteral("°"));
+
+    auto *progress = new QProgressBar(panel);
+    progress->setRange(0, 100);
+    progress->setValue(0);
+    controls->addWidget(progress);
+    connect(viewport, &RenderWidget::frameProgressChanged, progress, &QProgressBar::setValue);
 
     auto *nextFrame = new QPushButton(tr("Следующий кадр"), panel);
     controls->addWidget(nextFrame);

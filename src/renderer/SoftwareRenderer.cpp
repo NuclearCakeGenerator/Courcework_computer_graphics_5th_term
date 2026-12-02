@@ -133,7 +133,8 @@ namespace
 }
 
 std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int width, int height,
-                                                    std::stop_token stop) const
+                                                    std::stop_token stop,
+                                                    const ProgressCallback &onProgress) const
 {
     if (width <= 0 || height <= 0 || stop.stop_requested())
         return {};
@@ -147,6 +148,7 @@ std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int widt
     const double halfWidth = halfHeight * width / height;
 
     std::vector<std::uint32_t> pixels(static_cast<std::size_t>(width) * height);
+    int lastPercent = 0;
     for (int y = 0; y < height; ++y)
     {
         if (stop.stop_requested())
@@ -160,6 +162,14 @@ std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, int widt
             const Vec3 direction = (row + right * filmX).normalized();
             pixels[static_cast<std::size_t>(y) * width + x] =
                 encodePixel(trace(scene, toLight, camera.position, direction, nullptr, maxGlassBounces));
+        }
+
+        // Every finished row accounts for width completed pixels.
+        const int percent = static_cast<int>(100LL * (y + 1) / height);
+        if (onProgress && percent > lastPercent)
+        {
+            lastPercent = percent;
+            onProgress(percent);
         }
     }
     return pixels;

@@ -24,6 +24,7 @@ public:
 
 signals:
     void renderingChanged(bool rendering);
+    void frameProgressChanged(int percent);
 
 protected:
     void paintEvent(QPaintEvent *event) override;

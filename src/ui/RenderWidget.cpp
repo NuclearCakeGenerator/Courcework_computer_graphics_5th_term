@@ -19,7 +19,9 @@ namespace
 class RenderWorker : public QObject
 {
 public:
-    std::vector<std::uint32_t> render(const SceneParameters &parameters, bool advance, std::stop_token stop)
+    std::vector<std::uint32_t> render(const SceneParameters &parameters, bool advance,
+                                      std::stop_token stop,
+                                      const SoftwareRenderer::ProgressCallback &onProgress)
     {
         if (!advance)
             simulation_.emplace(makeDemoScene(parameters));
@@ -27,7 +29,7 @@ public:
         if (advance)
             simulation_->advanceFrame();
 
-        return SoftwareRenderer{}.render(simulation_->scene(), frameWidth, frameHeight, stop);
+        return SoftwareRenderer{}.render(simulation_->scene(), frameWidth, frameHeight, stop, onProgress);
     }
 
 private:
@@ -78,14 +80,21 @@ void RenderWidget::requestFrame(bool advance)
 
     rendering_ = true;
     stop_ = std::stop_source{};
-    QMetaObject::invokeMethod(worker_,
-        [this, worker = worker_, parameters = parameters_, advance, stop = stop_.get_token()]
-        {
-            auto pixels = worker->render(parameters, advance, stop);
+    QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, advance, stop = stop_.get_token()]
+                              {
+            auto pixels = worker->render(parameters, advance, stop, [this, stop](int percent) {
+                if (percent == 100 || stop.stop_requested())
+                    return;
+
+                QMetaObject::invokeMethod(this, [this, stop, percent] {
+                    if (!stop.stop_requested())
+                        emit frameProgressChanged(percent);
+                }, Qt::QueuedConnection);
+            });
             QMetaObject::invokeMethod(this, [this, pixels = std::move(pixels)]() mutable {
                 finishFrame(std::move(pixels));
-            }, Qt::QueuedConnection);
-        }, Qt::QueuedConnection);
+            }, Qt::QueuedConnection); }, Qt::QueuedConnection);
+    emit frameProgressChanged(0);
     emit renderingChanged(true);
 }
 
@@ -103,6 +112,7 @@ void RenderWidget::finishFrame(std::vector<std::uint32_t> pixels)
     frame_ = QImage(reinterpret_cast<const uchar *>(pixels_.data()), frameWidth, frameHeight,
                     frameWidth * sizeof(std::uint32_t), QImage::Format_RGBA8888);
     update();
+    emit frameProgressChanged(100);
     emit renderingChanged(false);
 }
 
