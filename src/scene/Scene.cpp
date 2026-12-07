@@ -46,18 +46,19 @@ namespace
         return std::make_unique<Polyhedron>(std::move(faces));
     }
 
+    constexpr double baseHeight = 0.01;
     constexpr double rimHeight = 1.9;
     std::unique_ptr<Polyhedron> makeContainer(int sides, double bottomRadius, double topRadius,
                                               double wallThickness)
     {
-        constexpr double baseHeight = 0.01;
         const double floorHeight = baseHeight + wallThickness;
-        const double floorFraction = wallThickness / (rimHeight - baseHeight);
         const double radialThickness = wallThickness / std::cos(std::numbers::pi / sides);
-        const auto outsideBottom = ring(sides, bottomRadius, baseHeight);
-        const auto outsideTop = ring(sides, topRadius, rimHeight);
-        const auto insideBottom = ring(sides, std::lerp(bottomRadius, topRadius, floorFraction) - radialThickness, floorHeight);
-        const auto insideTop = ring(sides, topRadius - radialThickness, rimHeight);
+        // Keep the inner and outer walls parallel, extending the outer wall down to the base.
+        const double slope = (topRadius - bottomRadius) / (rimHeight - floorHeight);
+        const auto outsideBottom = ring(sides, bottomRadius + radialThickness - slope * wallThickness, baseHeight);
+        const auto outsideTop = ring(sides, topRadius + radialThickness, rimHeight);
+        const auto insideBottom = ring(sides, bottomRadius, floorHeight);
+        const auto insideTop = ring(sides, topRadius, rimHeight);
         std::vector<Polygon> faces;
         addWalls(faces, outsideBottom, outsideTop);
         // Reversing the order makes inner-wall normals point into the cavity.
@@ -92,8 +93,7 @@ Scene makeDemoScene(const SceneParameters &parameters)
     const double topRadius = parameters.topDiameterCm * 0.05;
     const double wallThickness = parameters.wallThicknessMm * 0.01;
     const double apothemFactor = std::cos(std::numbers::pi / sides);
-    const double clearance = std::min(bottomRadius, topRadius) * apothemFactor - wallThickness;
-    const double sphereScale = std::min(1.0, clearance / 0.85);
+    const double clearance = std::min(bottomRadius, topRadius) * apothemFactor;
     const double altitude = parameters.lightAltitudeDegrees * std::numbers::pi / 180;
 
     Scene scene{
@@ -106,23 +106,20 @@ Scene makeDemoScene(const SceneParameters &parameters)
     scene.objects.push_back({makeContainer(sides, bottomRadius, topRadius, wallThickness),
                              {.specular = 0.22, .shininess = 96, .glass = true, .absorption = {0.7, 0.15, 0.08}}});
 
-    const auto addSphere = [&](Vec3 center, double radius, Material material)
-    {
-        material.ambient = parameters.sphereAmbient;
-        material.diffuse = parameters.sphereDiffuse;
-        material.specular = parameters.sphereSpecular;
-        center.x *= sphereScale;
-        center.z *= sphereScale;
-        center.y = rimHeight + center.y * sphereScale;
-        scene.objects.push_back({std::make_unique<Sphere>(center, radius * sphereScale), material});
-    };
+    auto &spawn = scene.sphereSpawn;
+    spawn.maxRadius = 0.95 * clearance;
+    spawn.offsetRadius = topRadius + spawn.maxRadius;
+    spawn.material.ambient = parameters.sphereAmbient;
+    spawn.material.diffuse = parameters.sphereDiffuse;
+    spawn.material.specular = parameters.sphereSpecular;
 
-    // Spawn above the rim with enough clearance for the smallest supported opening.
-    addSphere({-0.23, 0.58, 0.10}, 0.50, {.albedo = {0.93, 0.17, 0.06}});
-    addSphere({0.18, 1.62, -0.17}, 0.43, {.albedo = {0.08, 0.48, 0.94}});
-    addSphere({0.26, 2.56, 0.17}, 0.39, {.albedo = {0.95, 0.63, 0.09}});
-    addSphere({-0.09, 3.60, 0.02}, 0.51,
-              {.shininess = 80, .glass = true, .absorption = {0.12, 0.45, 1.5}});
+    const auto &camera = scene.camera;
+    const Vec3 forward = (camera.target - camera.position).normalized();
+    const Vec3 up = forward.cross(camera.up).normalized().cross(forward);
+    const double halfHeight = std::tan(camera.verticalFovDegrees * std::numbers::pi / 360);
+    const Vec3 topPlane = up - forward * halfHeight;
+    // Put even the largest sphere outside the top frustum plane anywhere in the spawn disk.
+    spawn.height = (topPlane.dot(camera.position) + spawn.offsetRadius * std::hypot(topPlane.x, topPlane.z) + spawn.maxRadius * std::sqrt(topPlane.dot(topPlane))) / topPlane.y + 0.1;
 
     return scene;
 }

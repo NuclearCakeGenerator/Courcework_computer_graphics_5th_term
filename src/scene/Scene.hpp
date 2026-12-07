@@ -40,11 +40,20 @@ struct DirectionalLight
     Vec3 intensity;
 };
 
+struct SphereSpawn
+{
+    double maxRadius = 0;
+    double offsetRadius = 0;
+    double height = 0;
+    Material material;
+};
+
 struct Scene
 {
     Camera camera;
     DirectionalLight light;
     std::vector<SceneObject> objects;
+    SphereSpawn sphereSpawn;
 };
 
 struct SceneParameters
