@@ -5,6 +5,9 @@
 
 #include <btBulletDynamicsCommon.h>
 
+#include <cmath>
+#include <numbers>
+#include <random>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -29,6 +32,18 @@ namespace
         for (const auto &triangle : polygon.triangles())
             addTriangle(mesh, triangle);
     }
+
+    struct SpawnContact : btCollisionWorld::ContactResultCallback
+    {
+        bool touching = false;
+
+        btScalar addSingleResult(btManifoldPoint &point, const btCollisionObjectWrapper *, int, int,
+                                 const btCollisionObjectWrapper *, int, int) override
+        {
+            touching |= point.getDistance() <= 0;
+            return 0;
+        }
+    };
 
     struct Collider
     {
@@ -105,6 +120,7 @@ struct BulletSimulation::World
     }
 
     Scene scene;
+    std::mt19937 random{std::random_device{}()};
     btDefaultCollisionConfiguration configuration;
     btCollisionDispatcher dispatcher{&configuration};
     btDbvtBroadphase broadphase;
@@ -134,6 +150,54 @@ void BulletSimulation::advanceFrame(int steps)
             collider.sphere->setCenter({position.x(), position.y(), position.z()});
         }
     }
+}
+
+bool BulletSimulation::trySpawnSphere()
+{
+    const auto &spawn = world_->scene.sphereSpawn;
+    if (spawn.maxRadius <= 0)
+        return false;
+
+    std::uniform_real_distribution<double> unit(0, 1);
+    auto &random = world_->random;
+    const double radius = spawn.maxRadius * (0.1 + 0.9 * unit(random));
+    const double angle = 2 * std::numbers::pi * unit(random);
+    const double offset = spawn.offsetRadius * std::sqrt(unit(random));
+    const Vec3 center{offset * std::cos(angle), spawn.height, offset * std::sin(angle)};
+
+    btSphereShape shape{btScalar(radius)};
+    btCollisionObject candidate;
+    candidate.setCollisionShape(&shape);
+    candidate.setWorldTransform(btTransform(btQuaternion::getIdentity(), toBullet(center)));
+    SpawnContact contact;
+    world_->dynamics.updateAabbs();
+    world_->dynamics.contactTest(&candidate, contact);
+    if (contact.touching)
+        return false;
+
+    auto material = spawn.material;
+    std::uniform_real_distribution<double> color(0.0, 0.95);
+    material.albedo = {color(random), color(random), color(random)};
+    material.glass = std::bernoulli_distribution(0.5)(random);
+    if (material.glass)
+    {
+        const auto [r, g, b] = material.albedo;
+        material.absorption = Vec3{-std::log(r), -std::log(g), -std::log(b)} * (0.5 / radius);
+        material.shininess = 80;
+    }
+
+    auto &objects = world_->scene.objects;
+    objects.push_back({std::make_unique<Sphere>(center, radius), material});
+    try
+    {
+        world_->addObstacle(*objects.back().geometry);
+    }
+    catch (...)
+    {
+        objects.pop_back();
+        throw;
+    }
+    return true;
 }
 
 const Scene &BulletSimulation::scene() const

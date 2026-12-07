@@ -56,6 +56,7 @@ public:
             simulation_->advanceFrame(steps);
         }
 
+        simulation_->trySpawnSphere();
         const auto &scene = simulation_->scene();
         const double seconds = static_cast<double>(frameIndex) / framesPerSecond;
         const auto camera = scene.camera.orbited(cameraRadiansPerSecond * seconds);

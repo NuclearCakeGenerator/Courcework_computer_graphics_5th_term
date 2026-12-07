@@ -12,6 +12,7 @@ public:
 
     static constexpr int stepsPerSecond = 120;
     void advanceFrame(int steps = 4);
+    bool trySpawnSphere();
     const Scene &scene() const;
 
 private:

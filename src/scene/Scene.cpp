@@ -108,7 +108,7 @@ Scene makeDemoScene(const SceneParameters &parameters)
 
     auto &spawn = scene.sphereSpawn;
     spawn.maxRadius = 0.95 * clearance;
-    spawn.offsetRadius = topRadius + spawn.maxRadius;
+    spawn.offsetRadius = topRadius + 0;
     spawn.material.ambient = parameters.sphereAmbient;
     spawn.material.diffuse = parameters.sphereDiffuse;
     spawn.material.specular = parameters.sphereSpecular;
@@ -118,7 +118,6 @@ Scene makeDemoScene(const SceneParameters &parameters)
     const Vec3 up = forward.cross(camera.up).normalized().cross(forward);
     const double halfHeight = std::tan(camera.verticalFovDegrees * std::numbers::pi / 360);
     const Vec3 topPlane = up - forward * halfHeight;
-    // Put even the largest sphere outside the top frustum plane anywhere in the spawn disk.
     spawn.height = (topPlane.dot(camera.position) + spawn.offsetRadius * std::hypot(topPlane.x, topPlane.z) + spawn.maxRadius * std::sqrt(topPlane.dot(topPlane))) / topPlane.y + 0.1;
 
     return scene;
