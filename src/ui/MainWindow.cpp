@@ -70,8 +70,8 @@ MainWindow::MainWindow()
 
     auto *geometry = addGroup(tr("Контейнер"));
     addSlider(geometry, tr("Количество граней"), 3, 100, &SceneParameters::faces, 1);
-    addSlider(geometry, tr("Диаметр дна"), 10, 50, &SceneParameters::bottomDiameterCm, 1, tr(" см"));
-    addSlider(geometry, tr("Диаметр верха"), 10, 50, &SceneParameters::topDiameterCm, 1, tr(" см"));
+    addSlider(geometry, tr("Внутренний диаметр дна"), 10, 50, &SceneParameters::bottomDiameterCm, 1, tr(" см"));
+    addSlider(geometry, tr("Внутренний диаметр верха"), 10, 50, &SceneParameters::topDiameterCm, 1, tr(" см"));
     addSlider(geometry, tr("Толщина стенок"), 0.5, 30, &SceneParameters::wallThicknessMm, 0.5, tr(" мм"));
 
     auto *material = addGroup(tr("Поверхность сфер"));
@@ -137,7 +137,7 @@ MainWindow::MainWindow()
     connect(start, &QPushButton::clicked, viewport, [viewport, duration, fps]
             { viewport->startRender(duration->value(), fps->value()); });
 
-    auto *reset = new QPushButton(tr("Сбросить"), panel);
+    auto *reset = new QPushButton(tr("Стоп"), panel);
     reset->setEnabled(false);
     controls->addWidget(reset);
     connect(reset, &QPushButton::clicked, viewport, &RenderWidget::resetRender);
