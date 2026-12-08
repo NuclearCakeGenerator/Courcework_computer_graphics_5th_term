@@ -9,6 +9,7 @@
 #include <numbers>
 #include <random>
 #include <stdexcept>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -142,13 +143,40 @@ void BulletSimulation::advanceFrame(int steps)
     for (int step = 0; step < steps; ++step)
         world_->dynamics.stepSimulation(timeStep, 0); // One externally timed, fixed step.
 
-    for (const auto &collider : world_->colliders)
+    const auto &camera = world_->scene.camera;
+    const Vec3 forward = (camera.target - camera.position).normalized();
+    const Vec3 up = forward.cross(camera.up).normalized().cross(forward);
+    const double halfHeight = std::tan(camera.verticalFovDegrees * std::numbers::pi / 360);
+    const Vec3 bottomPlane = (up + forward * halfHeight).normalized();
+    const double horizontalNormal = std::hypot(bottomPlane.x, bottomPlane.z);
+    const double planeOffset = bottomPlane.dot(camera.position - camera.target);
+
+    std::unordered_set<const IObstacle *> fallen;
+    std::erase_if(world_->colliders, [&](Collider &collider)
+                  {
+        if (!collider.sphere)
+            return false;
+
+        const auto &position = collider.body->getWorldTransform().getOrigin();
+        const Vec3 center{position.x(), position.y(), position.z()};
+        collider.sphere->setCenter(center);
+
+        // Use the greatest distance to the lower view plane across the whole orbit.
+        const Vec3 offset = center - camera.target;
+        const double maxDistance = bottomPlane.y * offset.y
+            + horizontalNormal * std::hypot(offset.x, offset.z) - planeOffset;
+        if (maxDistance >= -collider.sphere->radius() || collider.body->getLinearVelocity().y() > 0)
+            return false;
+
+        fallen.insert(collider.sphere);
+        world_->dynamics.removeRigidBody(collider.body.get());
+        collider.body.reset();
+        return true; });
+
+    if (!fallen.empty())
     {
-        if (collider.sphere)
-        {
-            const auto &position = collider.body->getWorldTransform().getOrigin();
-            collider.sphere->setCenter({position.x(), position.y(), position.z()});
-        }
+        std::erase_if(world_->scene.objects, [&](const SceneObject &object)
+                      { return fallen.contains(object.geometry.get()); });
     }
 }
 
