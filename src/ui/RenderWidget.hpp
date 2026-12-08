@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QProcess>
-#include <QTemporaryDir>
+#include <QString>
 #include <QThread>
 #include <QWidget>
 
@@ -45,7 +45,7 @@ private:
     void failRender(const QString &message);
     void finishPlayback();
 
-    QTemporaryDir videoDirectory_;
+    QString videoPath_;
     QProcess player_;
     QThread renderThread_;
     RenderWorker *worker_;

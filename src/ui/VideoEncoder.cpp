@@ -42,6 +42,7 @@ QString VideoEncoder::start(int width, int height, int fps)
                                 QStringLiteral("-i"), QStringLiteral("pipe:0"),
                                 QStringLiteral("-c:v"), QStringLiteral("libx264"),
                                 QStringLiteral("-preset"), QStringLiteral("fast"),
+                                QStringLiteral("-crf"), QStringLiteral("15"),
                                 QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"), path_});
 
     return process_.waitForStarted(5000) ? QString{} : errorMessage();

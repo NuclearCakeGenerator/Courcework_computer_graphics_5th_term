@@ -107,7 +107,7 @@ Scene makeDemoScene(const SceneParameters &parameters)
                              {.specular = 0.22, .shininess = 96, .glass = true, .absorption = {0.7, 0.15, 0.08}}});
 
     auto &spawn = scene.sphereSpawn;
-    spawn.maxRadius = 0.95 * clearance;
+    spawn.maxRadius = (0.95 * clearance, 0.5); // Not greater than 5cm
     spawn.offsetRadius = topRadius + 0;
     spawn.material.ambient = parameters.sphereAmbient;
     spawn.material.diffuse = parameters.sphereDiffuse;

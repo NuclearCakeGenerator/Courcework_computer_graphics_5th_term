@@ -106,7 +106,7 @@ struct BulletSimulation::World
         btRigidBody::btRigidBodyConstructionInfo info(mass, nullptr, collider.shape.get(), inertia);
         info.m_startWorldTransform = transform;
         info.m_friction = btScalar(0.55);
-        info.m_restitution = btScalar(0.9);
+        info.m_restitution = btScalar(0.5);
         collider.body = std::make_unique<btRigidBody>(info);
         if (collider.sphere)
         {
@@ -160,7 +160,7 @@ bool BulletSimulation::trySpawnSphere()
 
     std::uniform_real_distribution<double> unit(0, 1);
     auto &random = world_->random;
-    const double radius = spawn.maxRadius * (0.1 + 0.9 * unit(random));
+    const double radius = spawn.maxRadius * (0.5 + 0.5 * unit(random));
     const double angle = 2 * std::numbers::pi * unit(random);
     const double offset = spawn.offsetRadius * std::sqrt(unit(random));
     const Vec3 center{offset * std::cos(angle), spawn.height, offset * std::sin(angle)};

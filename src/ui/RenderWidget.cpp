@@ -6,8 +6,11 @@
 #include "simulation/BulletSimulation.hpp"
 
 #include <QColor>
+#include <QCoreApplication>
+#include <QDir>
 #include <QPainter>
 #include <QStandardPaths>
+#include <QUuid>
 
 #include <numbers>
 #include <optional>
@@ -146,12 +149,8 @@ void RenderWidget::startRender(int durationSeconds, int framesPerSecond)
         framesPerSecond < 1 || framesPerSecond > BulletSimulation::stepsPerSecond)
         return;
 
-    if (!videoDirectory_.isValid())
-    {
-        emit videoError(videoDirectory_.errorString());
-        return;
-    }
-
+    const auto videoName = QStringLiteral("render-%1.mp4").arg(QUuid::createUuid().toString(QUuid::WithoutBraces));
+    videoPath_ = QDir(QCoreApplication::applicationDirPath()).filePath(videoName);
     videoReady_ = false;
     partialVideoStop_.request_stop();
     partialVideoStop_ = std::stop_source{};
@@ -208,7 +207,7 @@ void RenderWidget::playVideo()
     emit playbackChanged(true);
     emit videoAvailableChanged(false);
     player_.start(executable, {QStringLiteral("-loop"), QStringLiteral("-1"), QStringLiteral("-an"), QStringLiteral("-loglevel"), QStringLiteral("error"),
-                               QStringLiteral("-window_title"), tr("Падение сфер"), videoDirectory_.filePath(QStringLiteral("render.mp4"))});
+                               QStringLiteral("-window_title"), tr("Падение сфер"), videoPath_});
 }
 
 void RenderWidget::finishPlayback()
@@ -228,7 +227,7 @@ void RenderWidget::requestFrame()
     emit frameStarted(frameIndex_ + 1, frameCount_);
     emit frameProgressChanged(0);
 
-    QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, index = frameIndex_, fps = framesPerSecond_, last = frameIndex_ + 1 == frameCount_, path = videoDirectory_.filePath(QStringLiteral("render.mp4")), stop = stop_.get_token()]
+    QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, index = frameIndex_, fps = framesPerSecond_, last = frameIndex_ + 1 == frameCount_, path = videoPath_, stop = stop_.get_token()]
                               {
             if (stop.stop_requested())
                 return;
