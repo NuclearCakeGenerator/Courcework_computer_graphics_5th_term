@@ -2,6 +2,7 @@
 
 #include "scene/Scene.hpp"
 
+#include <QElapsedTimer>
 #include <QImage>
 #include <QProcess>
 #include <QString>
@@ -31,6 +32,8 @@ signals:
     void frameStarted(int number, int total);
     void frameProgressChanged(int percent);
     void completedFramesChanged(int completed, int total);
+    // A negative value means there is no active estimate.
+    void etaChanged(double seconds);
     void videoAvailableChanged(bool available);
     void playbackChanged(bool playing);
     void videoError(const QString &message);
@@ -55,6 +58,8 @@ private:
     int frameIndex_ = 0;
     int frameCount_ = 0;
     int framesPerSecond_ = 0;
+    QElapsedTimer frameTimer_;
+    double averageFrameSeconds_ = 0;
     bool rendering_ = false;
     bool videoReady_ = false;
     std::vector<std::uint32_t> pixels_;

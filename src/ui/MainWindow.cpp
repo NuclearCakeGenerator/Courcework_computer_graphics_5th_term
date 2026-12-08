@@ -16,6 +16,7 @@
 #include <QVBoxLayout>
 
 #include <cmath>
+#include <limits>
 
 MainWindow::MainWindow()
 {
@@ -131,6 +132,29 @@ MainWindow::MainWindow()
                 completedFrames->setRange(0, total);
                 completedFrames->setValue(completed);
             });
+
+    const auto etaLabel = [this](const QString &value)
+    { return tr("Осталось времени — %1").arg(value); };
+    auto *eta = new QLabel(etaLabel(QStringLiteral("—")), panel);
+    controls->addWidget(eta);
+    connect(viewport, &RenderWidget::etaChanged, eta, [this, eta, etaLabel](double seconds)
+            {
+        QString value;
+        if (!std::isfinite(seconds))
+            value = QStringLiteral("∞");
+        else if (seconds < 0)
+            value = QStringLiteral("—");
+        else if (std::ceil(seconds) >= static_cast<double>(std::numeric_limits<qint64>::max()))
+            value = tr("%1 с").arg(locale().toString(seconds, 'g', 4));
+        else
+        {
+            const auto total = static_cast<qint64>(std::ceil(seconds));
+            value = QStringLiteral("%1:%2:%3")
+                .arg(total / 3600, 2, 10, QLatin1Char('0'))
+                .arg((total / 60) % 60, 2, 10, QLatin1Char('0'))
+                .arg(total % 60, 2, 10, QLatin1Char('0'));
+        }
+        eta->setText(etaLabel(value)); });
 
     auto *start = new QPushButton(tr("Начать рендеринг"), panel);
     controls->addWidget(start);

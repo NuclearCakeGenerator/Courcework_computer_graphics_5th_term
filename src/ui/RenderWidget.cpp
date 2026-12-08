@@ -12,6 +12,7 @@
 #include <QStandardPaths>
 #include <QUuid>
 
+#include <limits>
 #include <numbers>
 #include <optional>
 #include <utility>
@@ -165,6 +166,7 @@ void RenderWidget::startRender(int durationSeconds, int framesPerSecond)
     update();
     emit renderingChanged(true);
     emit completedFramesChanged(0, frameCount_);
+    emit etaChanged(std::numeric_limits<double>::infinity());
     requestFrame();
 }
 
@@ -189,6 +191,7 @@ void RenderWidget::resetRender()
             }, Qt::QueuedConnection); }, Qt::QueuedConnection);
     rendering_ = false;
     emit frameProgressChanged(0);
+    emit etaChanged(-1);
     emit renderingChanged(false);
 }
 
@@ -226,6 +229,7 @@ void RenderWidget::requestFrame()
 {
     emit frameStarted(frameIndex_ + 1, frameCount_);
     emit frameProgressChanged(0);
+    frameTimer_.start();
 
     QMetaObject::invokeMethod(worker_, [this, worker = worker_, parameters = parameters_, index = frameIndex_, fps = framesPerSecond_, last = frameIndex_ + 1 == frameCount_, path = videoPath_, stop = stop_.get_token()]
                               {
@@ -254,12 +258,17 @@ void RenderWidget::requestFrame()
 void RenderWidget::failRender(const QString &message)
 {
     rendering_ = false;
+    emit etaChanged(-1);
     emit renderingChanged(false);
     emit videoError(message);
 }
 
 void RenderWidget::finishFrame(std::vector<std::uint32_t> pixels)
 {
+    constexpr double sampleWeight = 0.25;
+    const double frameSeconds = frameTimer_.nsecsElapsed() / 1e9;
+    averageFrameSeconds_ = frameIndex_ == 0 ? frameSeconds : sampleWeight * frameSeconds + (1 - sampleWeight) * averageFrameSeconds_;
+
     frame_ = QImage();
     pixels_ = std::move(pixels);
     frame_ = QImage(reinterpret_cast<const uchar *>(pixels_.data()), frameWidth, frameHeight,
@@ -268,6 +277,8 @@ void RenderWidget::finishFrame(std::vector<std::uint32_t> pixels)
     emit frameProgressChanged(100);
     ++frameIndex_;
     emit completedFramesChanged(frameIndex_, frameCount_);
+    const int remainingFrames = frameCount_ - frameIndex_;
+    emit etaChanged(remainingFrames == 0 ? 0 : averageFrameSeconds_ * remainingFrames);
     if (frameIndex_ < frameCount_)
     {
         requestFrame();
