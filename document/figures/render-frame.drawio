@@ -5,19 +5,19 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="b0" value="Распределить полосы кадра" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
+        <mxCell id="b0" value="Распределить полосы" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
           <mxGeometry as="geometry" x="245" y="15" width="275" height="60" />
         </mxCell>
-        <mxCell id="b1" value="Взять полосу и построить лучи" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
+        <mxCell id="b1" value="Взять полосу&lt;br&gt;и построить лучи" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
           <mxGeometry as="geometry" x="245" y="125" width="275" height="60" />
         </mxCell>
-        <mxCell id="b2" value="Найти пересечения и вычислить&lt;br&gt;цвет каждого пикселя" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
+        <mxCell id="b2" value="Найти пересечения&lt;br&gt;и вычислить цвет" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
           <mxGeometry as="geometry" x="245" y="235" width="275" height="60" />
         </mxCell>
-        <mxCell id="b3" value="Записать пиксели,&lt;br&gt;сообщить о готовности полосы" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
+        <mxCell id="b3" value="Записать пиксели&lt;br&gt;и сообщить прогресс" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
           <mxGeometry as="geometry" x="245" y="345" width="275" height="60" />
         </mxCell>
-        <mxCell id="b4" value="Передать готовый буфер&lt;br&gt;после завершения рабочих потоков" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
+        <mxCell id="b4" value="Дождаться потоков&lt;br&gt;и передать буфер" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
           <mxGeometry as="geometry" x="245" y="455" width="275" height="60" />
         </mxCell>
         <mxCell id="e0" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
@@ -55,7 +55,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="t0" parent="1" vertex="1" value="Все полосы готовы" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;">
-          <mxGeometry as="geometry" x="395" y="403" width="210" height="50" />
+          <mxGeometry as="geometry" x="413" y="403" width="210" height="50" />
         </mxCell>
         <mxCell id="t1" parent="1" vertex="1" value="Есть свободные полосы" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;">
           <mxGeometry as="geometry" x="571" y="87" width="210" height="50" />
