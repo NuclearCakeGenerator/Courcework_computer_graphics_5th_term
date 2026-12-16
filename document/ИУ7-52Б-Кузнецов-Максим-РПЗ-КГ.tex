@@ -1,5 +1,14 @@
 \documentclass{bmstu}
 
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\newcommand{\reporttodo}[1]{%
+	\par\medskip\noindent
+	\fcolorbox{red!75!black}{yellow!20}{%
+		\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+			\color{red!75!black}\bfseries
+			СЛУЖЕБНАЯ ЗАГЛУШКА --- УДАЛИТЬ ПЕРЕД СДАЧЕЙ\par #1}}%
+	\par\medskip}
 \bibliography{biblio}
 
 \begin{document}
