@@ -4,5 +4,6 @@
         "ms-vscode-remote.remote-containers",
         "ms-vscode.cpptools",
         "ms-vscode.cmake-tools",
+        "james-yu.latex-workshop",
     ]
 }
