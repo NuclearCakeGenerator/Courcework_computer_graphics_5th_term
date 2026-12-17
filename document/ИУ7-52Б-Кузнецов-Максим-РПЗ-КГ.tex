@@ -1,5 +1,7 @@
 \documentclass{bmstu}
 
+\usepackage{enumitem}
+\setlist[itemize]{label=---} % длинное тире (em-dash) для всех уровней вложенности
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
 \DeclareTextFontCommand{\texttt}{\fontencoding{OT1}\ttfamily}
@@ -28,6 +30,7 @@
 \addtocounter{page}{1}
 
 \maketableofcontents
+
 
 \include{01-definitions}
 \include{02-abbreviations}
