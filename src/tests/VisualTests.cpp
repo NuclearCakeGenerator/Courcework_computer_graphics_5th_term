@@ -55,22 +55,18 @@ namespace
     {
         auto scene = frontView();
         // The vertical colored stripes give a fixed reference for image distortion.
-        const std::array<Vec3, 4> colors = {{{0.9, 0.1, 0.1}, {0.1, 0.8, 0.2},
-                                             {0.1, 0.3, 0.95}, {0.95, 0.8, 0.1}}};
+        const std::array<Vec3, 4> colors = {{{0.9, 0.1, 0.1}, {0.1, 0.8, 0.2}, {0.1, 0.3, 0.95}, {0.95, 0.8, 0.1}}};
         for (std::size_t i = 0; i < colors.size(); ++i)
         {
             const double left = -2.5 + static_cast<double>(i) * 1.0;
             const double right = left + 1.0;
-            scene.objects.push_back({
-                std::make_unique<Polygon>(std::vector<Vec3>{{left, -1.3, -2.0}, {right, -1.3, -2.0},
-                                                          {right, 1.3, -2.0}, {left, 1.3, -2.0}}),
-                {.albedo = colors[i], .ambient = 0.4, .diffuse = 0.6, .specular = 0}});
+            scene.objects.push_back({std::make_unique<Polygon>(std::vector<Vec3>{{left, -1.3, -2.0}, {right, -1.3, -2.0}, {right, 1.3, -2.0}, {left, 1.3, -2.0}}),
+                                     {.albedo = colors[i], .ambient = 0.4, .diffuse = 0.6, .specular = 0}});
         }
         if (withGlass)
         {
             addSphere(scene, {-0.5, 0, 0}, 0.85,
-                      {.specular = 0.1, .shininess = 80, .glass = true,
-                       .absorption = {0.1, 0.95, 0.95}});
+                      {.specular = 0.1, .shininess = 80, .glass = true, .absorption = {0.1, 0.95, 0.95}});
         }
 
         // Its direct view stays clear of the glass at every recursion depth.
@@ -85,7 +81,7 @@ namespace
         if (caseNumber > 0)
             fileName += QStringLiteral("-%1").arg(caseNumber);
 
-        const auto filePath = directory.filePath(fileName + QStringLiteral(".bmp"));
+        const auto filePath = directory.filePath(fileName + QStringLiteral(".png"));
         const auto pixels = SoftwareRenderer{0, 8, depth}.render(scene, width, height);
         if (pixels.size() != static_cast<std::size_t>(width) * height)
         {
@@ -95,7 +91,7 @@ namespace
 
         const QImage image(reinterpret_cast<const uchar *>(pixels.data()), width, height,
                            width * sizeof(std::uint32_t), QImage::Format_RGBA8888);
-        if (!image.save(filePath, "BMP"))
+        if (!image.save(filePath, "PNG"))
         {
             qCritical().noquote() << "Failed to save" << filePath;
             return false;
