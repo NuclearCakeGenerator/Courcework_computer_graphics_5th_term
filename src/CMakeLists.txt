@@ -27,6 +27,7 @@ set_target_properties(physics_simulation PROPERTIES CXX_EXTENSIONS OFF)
 add_executable(falling_spheres
     main.cpp
     tests/VisualTests.cpp
+    research/Benchmark.cpp
     ui/MainWindow.cpp
     ui/RenderWidget.cpp
     ui/VideoEncoder.cpp
@@ -38,6 +39,10 @@ set_target_properties(falling_spheres PROPERTIES
     CXX_EXTENSIONS OFF
 )
 target_link_libraries(falling_spheres PRIVATE Qt6::Widgets physics_simulation)
+target_compile_definitions(falling_spheres PRIVATE
+    BENCHMARK_BUILD_TYPE="$<CONFIG>"
+    BENCHMARK_COMPILER="${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}"
+)
 
 if(MSVC)
     target_compile_options(falling_spheres PRIVATE /utf-8)

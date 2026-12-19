@@ -151,7 +151,7 @@ void RenderWidget::startRender(int durationSeconds, int framesPerSecond)
         return;
 
     const auto videoName = QStringLiteral("render-%1.mp4").arg(QUuid::createUuid().toString(QUuid::WithoutBraces));
-    videoPath_ = QDir(QCoreApplication::applicationDirPath()).filePath(videoName);
+    videoPath_ = QDir::current().filePath(videoName);
     videoReady_ = false;
     partialVideoStop_.request_stop();
     partialVideoStop_ = std::stop_source{};

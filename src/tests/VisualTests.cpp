@@ -104,7 +104,7 @@ namespace
 
 int runVisualTests(const QDateTime &startedAt)
 {
-    const QDir directory(QCoreApplication::applicationDirPath());
+    const QDir directory = QDir::current();
     const QString prefix = startedAt.toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss-zzz"));
     bool success = true;
 
