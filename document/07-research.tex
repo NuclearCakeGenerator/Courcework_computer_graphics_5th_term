@@ -69,40 +69,26 @@
 длительности. Таблица~\ref{tab:researchresults} формируется из этого файла при
 сборке записки.
 
-\IfFileExists{research/results.csv}{%
-    \begin{table}[H]
-        \caption{Результаты исследования}
-        \label{tab:researchresults}
-        \centering
-        \begin{tabular}{|c|c|c|c|}
-            \hline
-            Глубина трассировки & Минимум, мс & Медиана, мс & Максимум, мс \\ \hline
-            \csvreader[late after line=\\\hline]{research/results.csv}{}{\csvcoli & \csvcolii & \csvcoliii & \csvcoliv}
-        \end{tabular}
-    \end{table}
-    На рисунке \ref{fig:research-results} представлены медианные значения
-    времени генерации одного
-    кадра от установленного предела глубины трассировки лучей, вертикальными отрезками обозначены диапазоны измерений.
-    \begin{figure}[H]
-        \centering
-        \includegraphics[width=\linewidth]{research/results.pdf}
-        \caption{Зависимость времени генерации кадра от глубины трассировки}
-        \label{fig:research-results}
-    \end{figure}
+\begin{table}[H]
+    \caption{Результаты исследования}
+    \label{tab:researchresults}
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        Глубина трассировки & Минимум, мс & Медиана, мс & Максимум, мс \\ \hline
+        \csvreader[late after line=\\\hline]{research/results.csv}{}{\csvcoli & \csvcolii & \csvcoliii & \csvcoliv}
+    \end{tabular}
+\end{table}
+На рисунке \ref{fig:research-results} представлены медианные значения
+времени генерации одного
+кадра от установленного предела глубины трассировки лучей, вертикальными отрезками обозначены диапазоны измерений.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{research/results.pdf}
+    \caption{Зависимость времени генерации кадра от глубины трассировки}
+    \label{fig:research-results}
+\end{figure}
 
-}{%
-    \reporttodo{РЕЗУЛЬТАТЫ ИССЛЕДОВАНИЯ ОТСУТСТВУЮТ. Запустить серию измерений и обработку CSV.}
-    \begin{table}[H]
-        \caption{Форма регистрации результатов исследования}
-        \label{tab:researchresults}
-        \centering
-        \begin{tabular}{|c|c|c|c|}
-            \hline
-            Глубина трассировки & Минимум, мс & Медиана, мс & Максимум, мс \\ \hline
-            0--8                & ???         & ???         & ???          \\ \hline
-        \end{tabular}
-    \end{table}
-}
 
 По результатам проведённой серии медианное время генерации возрастает с
 увеличением глубины трассировки. В рассматриваемом диапазоне наблюдается
