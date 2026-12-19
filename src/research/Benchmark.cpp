@@ -8,6 +8,7 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
+#include <QImage>
 #include <QSaveFile>
 #include <QSysInfo>
 #include <QTextStream>
@@ -15,6 +16,7 @@
 #include <algorithm>
 #include <chrono>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace
@@ -76,11 +78,13 @@ int runBenchmark(const QDateTime &startedAt)
 
     const auto scene = benchmarkScene();
     const SoftwareRenderer renderer(static_cast<unsigned>(workers), slicesPerWorker, depth);
-    const auto render = [&]
+    const auto render = [&](std::vector<std::uint32_t> *capturedFrame = nullptr)
     {
         const auto start = std::chrono::steady_clock::now();
-        const auto pixels = renderer.render(scene, width, height);
+        auto pixels = renderer.render(scene, width, height);
         const auto end = std::chrono::steady_clock::now();
+        if (capturedFrame)
+            *capturedFrame = std::move(pixels);
         return std::chrono::duration<double, std::milli>(end - start).count();
     };
 
@@ -103,10 +107,11 @@ int runBenchmark(const QDateTime &startedAt)
         out << "Warm-up " << i + 1 << ": " << render() << " ms" << Qt::endl;
 
     std::vector<double> times;
+    std::vector<std::uint32_t> capturedFrame;
     times.reserve(samples);
     for (int i = 0; i < samples; ++i)
     {
-        times.push_back(render());
+        times.push_back(render(i == samples - 1 ? &capturedFrame : nullptr));
         out << "Sample " << i + 1 << ": " << times.back() << " ms" << Qt::endl;
     }
 
@@ -114,6 +119,21 @@ int runBenchmark(const QDateTime &startedAt)
     std::sort(sorted.begin(), sorted.end());
     const double median = samples % 2 ? sorted[samples / 2]
                                       : (sorted[samples / 2 - 1] + sorted[samples / 2]) / 2;
+
+    const QString scenePath = workingDirectory.filePath(QStringLiteral("benchmark_raw/scene.png"));
+    if (capturedFrame.size() != static_cast<std::size_t>(width) * height)
+    {
+        err << "Invalid rendered frame size." << Qt::endl;
+        return 1;
+    }
+    const QImage sceneImage(reinterpret_cast<const uchar *>(capturedFrame.data()), width, height,
+                            width * sizeof(std::uint32_t), QImage::Format_RGBA8888);
+    QSaveFile sceneFile(scenePath);
+    if (!sceneFile.open(QIODevice::WriteOnly) || !sceneImage.save(&sceneFile, "PNG") || !sceneFile.commit())
+    {
+        err << "Failed to save scene image: " << scenePath << Qt::endl;
+        return 1;
+    }
 
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
@@ -141,6 +161,6 @@ int runBenchmark(const QDateTime &startedAt)
         return 1;
     }
     out << "Min: " << sorted.front() << " ms; median: " << median << " ms; max: "
-        << sorted.back() << " ms\nCSV: " << path << Qt::endl;
+        << sorted.back() << " ms\nCSV: " << path << "\nScene: " << scenePath << Qt::endl;
     return 0;
 }

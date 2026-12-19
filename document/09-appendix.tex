@@ -19,6 +19,7 @@
         \caption{Главное окно после завершения расчёта}
         \label{fig:interface-after}
     \end{figure}
+
     \chapter{Результаты визуальной проверки}
     \label{app:visual-tests}
     \begin{figure}[H]
@@ -71,8 +72,23 @@
         \caption{Контейнер с шестью боковыми гранями}
         \label{fig:test-container-6}
     \end{figure}
+
+    \chapter{Сцена для проведения исследования}
+    \label{app:benchmark-scene}
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{research/scene.png}{%
+            \includegraphics[width=\linewidth]{research/scene.png}%
+        }{%
+            \reporttodo{ДОБАВИТЬ ИЗОБРАЖЕНИЕ СЦЕНЫ. Запустить измерения и обработку их результатов.}%
+        }
+        \caption{Изображение фиксированной сцены}
+        \label{fig:benchmark-scene}
+    \end{figure}
+
     \chapter{Материалы к защите}
     \reporttodo{ПРЕЗЕНТАЦИЯ НЕ ПОДГОТОВЛЕНА. После подготовки материалов к защите указать здесь сведения о презентации.}
+    
     \chapter{Редактируемые схемы}
     Файлы \texttt{idef0-context.drawio}, \texttt{idef0-decomposition.drawio} и \texttt{render-frame.drawio} находятся в каталоге \texttt{document/figures}. Первые два файла содержат образцы для ручного переноса в Ramus. Соответствие блоков и стрелок приведено в файле \texttt{Ramus.md}. Одноимённые схемы LaTeX используются для сборки записки.
 \end{appendices}

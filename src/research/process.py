@@ -3,6 +3,7 @@
 import argparse
 import csv
 import math
+import shutil
 import statistics
 from pathlib import Path
 
@@ -125,6 +126,7 @@ def main():
     args = parser.parse_args()
     rows = summarize(args.raw)
     args.output.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(args.raw / "scene.png", args.output / "scene.png")
     plot(rows, args.output)
     with (args.output / "results.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream, lineterminator="\n")
