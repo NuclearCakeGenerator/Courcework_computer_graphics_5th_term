@@ -84,8 +84,13 @@ int runBenchmark(const QDateTime &startedAt)
         return std::chrono::duration<double, std::milli>(end - start).count();
     };
 
-    const auto timestamp = startedAt.toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss-zzz"));
-    const QString path = QDir::current().filePath(QStringLiteral("benchmark-%1-depth-%2.csv").arg(timestamp).arg(depth));
+    const QDir workingDirectory = QDir::current();
+    if (!workingDirectory.mkpath(QStringLiteral("benchmark_raw")))
+    {
+        err << "Failed to create benchmark_raw directory." << Qt::endl;
+        return 1;
+    }
+    const QString path = workingDirectory.filePath(QStringLiteral("benchmark_raw/benchmark-depth-%1.csv").arg(depth));
     out << "Started: " << startedAt.toString(Qt::ISODateWithMs) << "\n"
         << "Scene: fixed, 1000x700; depth: " << depth << "; workers: " << workers
         << "; warmups: " << warmups << "; samples: " << samples << "\n"
