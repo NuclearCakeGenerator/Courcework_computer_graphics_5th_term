@@ -13,8 +13,6 @@
 
 namespace
 {
-    constexpr int maxGlassBounces = 8;
-
     struct SurfaceHit
     {
         Intersection intersection;
@@ -136,9 +134,10 @@ namespace
     }
 }
 
-SoftwareRenderer::SoftwareRenderer(unsigned workers, unsigned slicesPerWorker)
+SoftwareRenderer::SoftwareRenderer(unsigned workers, unsigned slicesPerWorker, int maxGlassBounces)
     : workerCount_(workers == 0 ? std::max(1u, std::thread::hardware_concurrency()) : workers),
-      slicesPerWorker_(std::max(1u, slicesPerWorker))
+      slicesPerWorker_(std::max(1u, slicesPerWorker)),
+      maxGlassBounces_(std::max(0, maxGlassBounces))
 {
 }
 
@@ -194,7 +193,7 @@ std::vector<std::uint32_t> SoftwareRenderer::render(const Scene &scene, const Ca
                     const double filmX = (2 * (x + 0.5) / width - 1) * halfWidth;
                     const Vec3 direction = (row + right * filmX).normalized();
                     pixels[static_cast<std::size_t>(y) * width + x] =
-                        encodePixel(trace(scene, toLight, camera.position, direction, nullptr, maxGlassBounces));
+                        encodePixel(trace(scene, toLight, camera.position, direction, nullptr, maxGlassBounces_));
                 }
             }
 

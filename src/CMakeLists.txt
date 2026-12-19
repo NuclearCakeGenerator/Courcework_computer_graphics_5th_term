@@ -26,6 +26,7 @@ set_target_properties(physics_simulation PROPERTIES CXX_EXTENSIONS OFF)
 
 add_executable(falling_spheres
     main.cpp
+    tests/VisualTests.cpp
     ui/MainWindow.cpp
     ui/RenderWidget.cpp
     ui/VideoEncoder.cpp

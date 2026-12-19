@@ -12,7 +12,8 @@ class SoftwareRenderer
 {
 public:
     // A worker count of zero uses the hardware concurrency hint.
-    explicit SoftwareRenderer(unsigned workers = 0, unsigned slicesPerWorker = 8);
+    explicit SoftwareRenderer(unsigned workers = 0, unsigned slicesPerWorker = 8,
+                              int maxGlassBounces = 8);
 
     using ProgressCallback = std::function<void(int percent)>;
 
@@ -28,4 +29,5 @@ public:
 private:
     unsigned workerCount_;
     unsigned slicesPerWorker_;
+    int maxGlassBounces_;
 };
