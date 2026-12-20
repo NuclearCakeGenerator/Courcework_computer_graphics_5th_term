@@ -47,3 +47,5 @@ obj/
 /benchmark_raw/
 
 !/document/research/results.pdf
+!/document/figures/idef0-context.pdf
+!/document/figures/idef0-decomposition.pdf

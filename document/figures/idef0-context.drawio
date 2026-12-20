@@ -1,48 +1,110 @@
-<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net">
-  <diagram name="idef0-context">
-    <mxGraphModel page="0">
+  <diagram name="context" id="R8Y0xrjZ8Usu0IetgesC">
+    <mxGraphModel dx="1294" dy="837" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="b0" value="Формировать видео&lt;br&gt;падения сфер в контейнер&lt;br&gt;A0" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
-          <mxGeometry as="geometry" x="265" y="145" width="250" height="104" />
+        <mxCell id="7CfWANComAl9GAotWuHD-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;" value="Визуализировать падение сфер в стеклянный контейнер&lt;br&gt;(A0)" vertex="1">
+          <mxGeometry height="161.2" width="250" x="579" y="498.8" as="geometry" />
         </mxCell>
-        <mxCell id="e0" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="20" y="178" />
-            <mxPoint as="targetPoint" x="265" y="178" />
+        <mxCell id="7CfWANComAl9GAotWuHD-3" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="334" y="539.9999877929688" as="sourcePoint" />
+            <mxPoint x="579" y="539.9999877929688" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e1" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="390" y="57" />
-            <mxPoint as="targetPoint" x="390" y="145" />
+        <mxCell id="7CfWANComAl9GAotWuHD-13" connectable="0" parent="7CfWANComAl9GAotWuHD-3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=14;" value="Описание формы контейнера" vertex="1">
+          <mxGeometry relative="1" x="0.5004" y="-2" as="geometry">
+            <mxPoint x="-68" y="-13" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e2" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="390" y="340" />
-            <mxPoint as="targetPoint" x="390" y="249" />
+        <mxCell id="7CfWANComAl9GAotWuHD-4" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="704" y="420" as="sourcePoint" />
+            <mxPoint x="704" y="498.79998779296875" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e3" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="515" y="204" />
-            <mxPoint as="targetPoint" x="758" y="204" />
+        <mxCell id="6imtPPIHzan9S4bOZnEW-1" connectable="0" parent="7CfWANComAl9GAotWuHD-4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=14;" value="Длительность&lt;div&gt;визуализации&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.6497" y="1" as="geometry">
+            <mxPoint x="-1" y="-35" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t0" parent="1" vertex="1" value="Параметры сцены&lt;br&gt;и видео" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;">
-          <mxGeometry as="geometry" x="35" y="125" width="210" height="50" />
+        <mxCell id="7CfWANComAl9GAotWuHD-5" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="704" y="750.9999877929688" as="sourcePoint" />
+            <mxPoint x="704" y="659.9999877929688" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="t1" parent="1" vertex="1" value="Ограничения параметров&lt;br&gt;и условие остановки" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;">
-          <mxGeometry as="geometry" x="285" y="3" width="210" height="50" />
+        <mxCell id="6imtPPIHzan9S4bOZnEW-4" connectable="0" parent="7CfWANComAl9GAotWuHD-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelPadding;fontSize=14;labelBackgroundColor=none;" value="Qt, Bullet, FFmpeg" vertex="1">
+          <mxGeometry relative="1" x="-0.0549" y="2" as="geometry">
+            <mxPoint x="68" as="offset" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="t2" parent="1" vertex="1" value="ЦП, Qt, Bullet, FFmpeg" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;">
-          <mxGeometry as="geometry" x="285" y="340" width="210" height="50" />
+        <mxCell id="7CfWANComAl9GAotWuHD-11" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;fontSize=14;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="334" y="579.4" as="sourcePoint" />
+            <mxPoint x="579" y="579.4" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="t3" parent="1" vertex="1" value="Кадры, файл MP4,&lt;br&gt;сведения о ходе расчёта" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;">
-          <mxGeometry as="geometry" x="542" y="149" width="210" height="50" />
+        <mxCell id="7CfWANComAl9GAotWuHD-12" connectable="0" parent="7CfWANComAl9GAotWuHD-11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;" value="Положение источника света" vertex="1">
+          <mxGeometry relative="1" x="-0.1363" y="1" as="geometry">
+            <mxPoint y="-9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7CfWANComAl9GAotWuHD-16" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;fontSize=14;align=left;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="765" y="420" as="sourcePoint" />
+            <mxPoint x="765" y="498.8" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7CfWANComAl9GAotWuHD-17" connectable="0" parent="7CfWANComAl9GAotWuHD-16" style="edgeLabel;html=1;align=left;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;" value="Глубина&lt;div&gt;обратной&lt;/div&gt;&lt;div&gt;трассировки&lt;/div&gt;&lt;div&gt;лучей&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.1363" y="1" as="geometry">
+            <mxPoint x="4" y="-44" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7CfWANComAl9GAotWuHD-20" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;fontSize=14;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="829" y="620" as="sourcePoint" />
+            <mxPoint x="1074" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7CfWANComAl9GAotWuHD-21" connectable="0" parent="7CfWANComAl9GAotWuHD-20" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;" value="Кадры сцены" vertex="1">
+          <mxGeometry relative="1" x="-0.1363" y="1" as="geometry">
+            <mxPoint y="-9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7CfWANComAl9GAotWuHD-22" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;fontSize=14;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="829" y="550" as="sourcePoint" />
+            <mxPoint x="1074" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7CfWANComAl9GAotWuHD-23" connectable="0" parent="7CfWANComAl9GAotWuHD-22" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;" value="Кодированное видео MP4" vertex="1">
+          <mxGeometry relative="1" x="-0.1363" y="1" as="geometry">
+            <mxPoint y="-9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7CfWANComAl9GAotWuHD-24" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;fontSize=14;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="334" y="630" as="sourcePoint" />
+            <mxPoint x="579" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7CfWANComAl9GAotWuHD-25" connectable="0" parent="7CfWANComAl9GAotWuHD-24" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;" value="Коэффициенты освещения" vertex="1">
+          <mxGeometry relative="1" x="-0.1363" y="1" as="geometry">
+            <mxPoint y="-9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qmfHJkVHJn2_-gZJLdiS-1" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;fontSize=14;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="420" as="sourcePoint" />
+            <mxPoint x="610" y="498.79999999999995" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qmfHJkVHJn2_-gZJLdiS-2" connectable="0" parent="qmfHJkVHJn2_-gZJLdiS-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;" value="Частота&lt;div&gt;кадров&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.1363" y="1" as="geometry">
+            <mxPoint x="-1" y="-55" as="offset" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
