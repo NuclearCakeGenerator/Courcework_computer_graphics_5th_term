@@ -42,6 +42,7 @@ obj/
 
 *.pdf
 !bmstu-logo.pdf
+!document/figures/*.pdf
 
 # Raw benchmark measurements
 /benchmark_raw/

@@ -1,64 +1,54 @@
-<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net">
-  <diagram name="render-frame">
-    <mxGraphModel page="0">
+  <diagram name="render-frame" id="0">
+    <mxGraphModel dx="1840" dy="1159" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="b0" value="Распределить полосы" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
-          <mxGeometry as="geometry" x="245" y="15" width="275" height="60" />
+        <mxCell id="j2-CJNoz2tq1vALMGe81-14" edge="1" parent="1" source="j2-CJNoz2tq1vALMGe81-2" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="j2-CJNoz2tq1vALMGe81-9" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="b1" value="Взять полосу&lt;br&gt;и построить лучи" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
-          <mxGeometry as="geometry" x="245" y="125" width="275" height="60" />
+        <mxCell id="j2-CJNoz2tq1vALMGe81-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;strokeWidth=1;" value="Получить полосу" vertex="1">
+          <mxGeometry height="60" width="275" x="-256" y="15" as="geometry" />
         </mxCell>
-        <mxCell id="b2" value="Найти пересечения&lt;br&gt;и вычислить цвет" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
-          <mxGeometry as="geometry" x="245" y="235" width="275" height="60" />
+        <mxCell id="j2-CJNoz2tq1vALMGe81-12" edge="1" parent="1" source="j2-CJNoz2tq1vALMGe81-9" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="j2-CJNoz2tq1vALMGe81-11" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="b3" value="Записать пиксели&lt;br&gt;и сообщить прогресс" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
-          <mxGeometry as="geometry" x="245" y="345" width="275" height="60" />
+        <mxCell id="j2-CJNoz2tq1vALMGe81-9" parent="1" style="strokeWidth=1;html=1;shape=mxgraph.flowchart.loop_limit;whiteSpace=wrap;fontSize=14;" value="Цикл по пикселям полосы" vertex="1">
+          <mxGeometry height="60" width="275" x="-256" y="129" as="geometry" />
         </mxCell>
-        <mxCell id="b4" value="Дождаться потоков&lt;br&gt;и передать буфер" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=17;">
-          <mxGeometry as="geometry" x="245" y="455" width="275" height="60" />
-        </mxCell>
-        <mxCell id="e0" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="383" y="75" />
-            <mxPoint as="targetPoint" x="383" y="125" />
+        <mxCell id="j2-CJNoz2tq1vALMGe81-17" edge="1" parent="1" source="j2-CJNoz2tq1vALMGe81-11" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="j2-CJNoz2tq1vALMGe81-20" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-118.5" y="358" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e1" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="383" y="185" />
-            <mxPoint as="targetPoint" x="383" y="235" />
+        <mxCell id="j2-CJNoz2tq1vALMGe81-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;absoluteArcSize=1;arcSize=14;strokeWidth=1;fontSize=14;" value="Построить луч обратной трассировки" vertex="1">
+          <mxGeometry height="65" width="275" x="-256" y="241" as="geometry" />
+        </mxCell>
+        <mxCell id="j2-CJNoz2tq1vALMGe81-15" edge="1" parent="1" source="j2-CJNoz2tq1vALMGe81-11" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;innerLoopWaypoints=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="j2-CJNoz2tq1vALMGe81-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="j2-CJNoz2tq1vALMGe81-19" edge="1" parent="1" source="j2-CJNoz2tq1vALMGe81-20" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="j2-CJNoz2tq1vALMGe81-18" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-118.5" y="418" as="sourcePoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e2" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="383" y="295" />
-            <mxPoint as="targetPoint" x="383" y="345" />
-          </mxGeometry>
+        <mxCell id="j2-CJNoz2tq1vALMGe81-24" edge="1" parent="1" source="j2-CJNoz2tq1vALMGe81-18" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="j2-CJNoz2tq1vALMGe81-23" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="383" y="405" />
-            <mxPoint as="targetPoint" x="383" y="455" />
-          </mxGeometry>
+        <mxCell id="j2-CJNoz2tq1vALMGe81-18" parent="1" style="strokeWidth=1;html=1;shape=mxgraph.flowchart.loop_limit;whiteSpace=wrap;direction=west;fontSize=14;" value="Конец цикла по пикселям полосы" vertex="1">
+          <mxGeometry height="60" width="275" x="-256" y="460" as="geometry" />
         </mxCell>
-        <mxCell id="e4" parent="1" edge="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="520" y="375" />
-            <mxPoint as="targetPoint" x="520" y="155" />
-            <Array as="points">
-              <mxPoint x="675" y="375" />
-              <mxPoint x="675" y="155" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="j2-CJNoz2tq1vALMGe81-20" parent="1" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;Найти цвет луча алгоритмом обратной трассировки лучей&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="275" x="-256" y="348" as="geometry" />
         </mxCell>
-        <mxCell id="t0" parent="1" vertex="1" value="Все полосы готовы" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;">
-          <mxGeometry as="geometry" x="413" y="403" width="210" height="50" />
+        <mxCell id="j2-CJNoz2tq1vALMGe81-22" edge="1" parent="1" source="j2-CJNoz2tq1vALMGe81-21" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="j2-CJNoz2tq1vALMGe81-2" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="t1" parent="1" vertex="1" value="Есть свободные полосы" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;">
-          <mxGeometry as="geometry" x="571" y="87" width="210" height="50" />
+        <mxCell id="j2-CJNoz2tq1vALMGe81-21" parent="1" style="strokeWidth=1;html=1;shape=mxgraph.flowchart.terminator;whiteSpace=wrap;fontSize=14;" value="Начало" vertex="1">
+          <mxGeometry height="60" width="100" x="-168" y="-89" as="geometry" />
+        </mxCell>
+        <mxCell id="j2-CJNoz2tq1vALMGe81-23" parent="1" style="strokeWidth=1;html=1;shape=mxgraph.flowchart.terminator;whiteSpace=wrap;fontSize=14;" value="Конец" vertex="1">
+          <mxGeometry height="60" width="100" x="-168" y="572" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
