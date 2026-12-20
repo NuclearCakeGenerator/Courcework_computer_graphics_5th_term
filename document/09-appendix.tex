@@ -1,4 +1,20 @@
 \begin{appendices}
+
+    \chapter{Реализация функции трассировки луча}
+    \label{app:trace}
+    \lstinputlisting[
+        language=C++,
+        float=false,
+        firstline=59,
+        lastline=122,
+        gobble=4,
+        basicstyle=\footnotesize\fontencoding{OT1}\ttfamily,
+        columns=fullflexible,
+        keepspaces=true,
+        caption={Реализация функции trace},
+        label={lst:trace}
+    ]{../src/renderer/SoftwareRenderer.cpp}
+
     \chapter{Интерфейс пользователя}
     \label{app:interface}
     \begin{figure}[H]
@@ -81,6 +97,7 @@
         \caption{Изображение фиксированной сцены}
         \label{fig:benchmark-scene}
     \end{figure}
+
 
     \chapter{Презентация}
     К расчётно-пояснительной записке курсовой работы прилагаются следующие материалы:
