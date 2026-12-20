@@ -1,0 +1,53 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usetikzlibrary{arrows.meta,decorations.markings}
+\begin{document}
+\begin{tikzpicture}[
+    ray/.style={-{Stealth[length=2.5mm,width=1.7mm]},line width=0.65pt},
+    incident/.style={line width=0.65pt,postaction={decorate},
+        decoration={markings,mark=at position 0.56 with {\arrow{Stealth[length=2.5mm,width=1.7mm]}}}},
+    angle/.style={line width=0.4pt},
+    every node/.style={font=\normalsize}
+]
+    % Air to glass, incidence 45 degrees, transmission arcsin(sin(45)/1.5).
+    \begin{scope}
+        \draw[line width=0.8pt] (-2.65,0) -- (2.65,0);
+        \coordinate (P) at (0,0);
+        \draw[ray] (P) -- (0,2.65) node[above] {$\mathbf n$};
+        \draw[dashed] (P) -- (0,-2.4);
+        \draw[incident] (135:2.55) node[above left] {$\mathbf d$} -- (P);
+        \draw[ray] (P) -- (45:2.55) node[above right] {$\mathbf d_r$};
+        \draw[ray] (P) -- (-61.874:2.55) node[below right] {$\mathbf d_t$};
+        \draw[angle] (90:0.7) arc[start angle=90,end angle=135,radius=0.7];
+        \node at (112.5:1.0) {$\theta_i$};
+        \draw[angle] (90:0.7) arc[start angle=90,end angle=45,radius=0.7];
+        \node at (67.5:1.0) {$\theta_r$};
+        \draw[angle] (-90:0.8) arc[start angle=-90,end angle=-61.874,radius=0.8];
+        \node at (-75.937:1.25) {$\theta_t$};
+        \node[anchor=west] at (-2.6,0.38) {$n_1=1.0$};
+        \node[anchor=west] at (-2.6,-0.38) {$n_2=1.5$};
+        \fill (P) circle (1.1pt);
+        \node at (0,-3) {а)};
+    \end{scope}
+    % Glass to air, incidence 60 degrees above the critical angle.
+    \begin{scope}[xshift=6.7cm]
+        \draw[line width=0.8pt] (-2.65,0) -- (2.65,0);
+        \coordinate (P) at (0,0);
+        \draw[ray] (P) -- (0,2.65) node[above] {$\mathbf n$};
+        \draw[dashed] (P) -- (0,-2.4);
+        \draw[incident] (150:2.55) node[above left] {$\mathbf d$} -- (P);
+        \draw[ray] (P) -- (30:2.55) node[above right] {$\mathbf d_r$};
+        \draw[angle] (90:0.7) arc[start angle=90,end angle=150,radius=0.7];
+        \node at (120:1.05) {$\theta_i$};
+        \draw[angle] (90:0.7) arc[start angle=90,end angle=30,radius=0.7];
+        \node at (60:1.05) {$\theta_r$};
+        \node[anchor=west] at (-2.6,0.38) {$n_1=1.5$};
+        \node[anchor=west] at (-2.6,-0.38) {$n_2=1.0$};
+        \fill (P) circle (1.1pt);
+        \node at (0,-3) {б)};
+    \end{scope}
+\end{tikzpicture}
+\end{document}

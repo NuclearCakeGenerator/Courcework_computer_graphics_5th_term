@@ -1,0 +1,19 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[
+    ray/.style={-{Stealth[length=2.5mm,width=1.6mm]},line width=0.65pt},
+    every node/.style={font=\normalsize}
+]
+    \draw[line width=0.8pt] (-3.1,0) -- (3.1,0);
+    \coordinate (P) at (0,0);
+    % Equal lengths represent the four unit vectors.
+    \draw[ray] (P) -- (160:2.65) node[above left] {$\mathbf l$};
+    \draw[ray] (P) -- (60:2.65) node[above right] {$\mathbf v$};
+    \draw[ray] (P) -- (110:2.65) node[above left] {$\mathbf h$};
+    \draw[ray] (P) -- (90:2.65) node[above] {$\mathbf n$};
+    \fill (P) circle (1.1pt);
+    \node[below] at (P) {$P$};
+\end{tikzpicture}
+\end{document}
