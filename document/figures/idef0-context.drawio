@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="context" id="R8Y0xrjZ8Usu0IetgesC">
-    <mxGraphModel dx="1294" dy="837" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1238" dy="653" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -27,17 +27,6 @@
         <mxCell id="6imtPPIHzan9S4bOZnEW-1" connectable="0" parent="7CfWANComAl9GAotWuHD-4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=14;" value="Длительность&lt;div&gt;визуализации&lt;/div&gt;" vertex="1">
           <mxGeometry relative="1" x="-0.6497" y="1" as="geometry">
             <mxPoint x="-1" y="-35" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="7CfWANComAl9GAotWuHD-5" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="704" y="750.9999877929688" as="sourcePoint" />
-            <mxPoint x="704" y="659.9999877929688" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="6imtPPIHzan9S4bOZnEW-4" connectable="0" parent="7CfWANComAl9GAotWuHD-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelPadding;fontSize=14;labelBackgroundColor=none;" value="Qt, Bullet, FFmpeg" vertex="1">
-          <mxGeometry relative="1" x="-0.0549" y="2" as="geometry">
-            <mxPoint x="68" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="7CfWANComAl9GAotWuHD-11" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#000000;rounded=0;fontSize=14;">
